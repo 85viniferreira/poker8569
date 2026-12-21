@@ -92,6 +92,10 @@
 
     <input type="number" id="tournamentRebuy"
       min="0" step="0.01" placeholder="Valor do rebuy (R$)">
+    <label style="display:flex;align-items:center;gap:8px">
+  <input type="checkbox" id="tournamentHasRebuy">
+  Permitir rebuy neste torneio
+</label>
   </div>
 
   <button class="btn primary" id="saveTournamentBtn">
@@ -743,7 +747,10 @@ document.getElementById('saveTournamentBtn').onclick =
       scheduled_at: new Date(dateValue).toISOString(),
       status: 'planned',
       buy_in: Number(buyInValue || 0),
-      rebuy_value: Number(rebuyValue || 0)
+      rebuy_value: document.getElementById('tournamentHasRebuy').checked
+  ? Number(rebuyValue || 0)
+  : 0,
+has_rebuy: document.getElementById('tournamentHasRebuy').checked
     };
 
     msg.textContent = 'Salvando torneio...';
@@ -763,6 +770,7 @@ document.getElementById('saveTournamentBtn').onclick =
     document.getElementById('tournamentDate').value = '';
     document.getElementById('tournamentBuyIn').value = '';
     document.getElementById('tournamentRebuy').value = '';
+    document.getElementById('tournamentHasRebuy').checked = false;
 
     await loadTournaments();
   };  
