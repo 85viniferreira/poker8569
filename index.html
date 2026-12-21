@@ -244,6 +244,40 @@ let playersData = [];
 let editingPlayerId = null;
 let currentGroupId = null;
 let currentGroupSlug = null;
+async function loadGroups() {
+  const groupSelect = document.getElementById('groupSelect');
+
+  const { data, error } = await supabaseClient
+    .from('poker_groups')
+    .select('id, name, slug')
+    .order('name');
+
+  if (error) {
+    alert('Erro ao carregar grupos: ' + error.message);
+    return;
+  }
+
+  groupSelect.innerHTML = '';
+
+  data.forEach(group => {
+    const option = document.createElement('option');
+    option.value = group.id;
+    option.textContent = group.name;
+    option.dataset.slug = group.slug;
+    groupSelect.appendChild(option);
+  });
+
+  if (data.length > 0) {
+    currentGroupId = data[0].id;
+    currentGroupSlug = data[0].slug;
+  }
+
+  groupSelect.addEventListener('change', () => {
+    const selected = groupSelect.options[groupSelect.selectedIndex];
+    currentGroupId = selected.value;
+    currentGroupSlug = selected.dataset.slug;
+  });
+}  
 
 const playerFormMsg = document.getElementById('playerFormMsg');
 const playersTableBody = document.getElementById('playersTableBody');
