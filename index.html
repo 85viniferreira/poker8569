@@ -272,11 +272,15 @@ async function loadGroups() {
     currentGroupSlug = data[0].slug;
   }
 
-  groupSelect.addEventListener('change', () => {
-    const selected = groupSelect.options[groupSelect.selectedIndex];
-    currentGroupId = selected.value;
-    currentGroupSlug = selected.dataset.slug;
-  });
+ groupSelect.addEventListener('change', () => {
+  const selected = groupSelect.options[groupSelect.selectedIndex];
+  currentGroupId = selected.value;
+  currentGroupSlug = selected.dataset.slug;
+
+  loadPlayers();
+  loadSeasons();
+  loadTournamentAdminData();
+});
 }  
 
 const playerFormMsg = document.getElementById('playerFormMsg');
@@ -376,9 +380,10 @@ async function loadPlayers() {
   playersTableBody.innerHTML =
     '<tr><td colspan="5" class="muted">Carregando jogadores...</td></tr>';
 
-  const { data, error } = await supabaseClient
+   const { data, error } = await supabaseClient
     .from('players')
     .select('id, name, surname, nickname, active, player_number, player_code')
+    .eq('group_id', currentGroupId)
     .order('player_number', { ascending: true });
 
   if (error) {
@@ -416,7 +421,7 @@ document.getElementById('savePlayerBtn').onclick = async () => {
   } else {
     result = await supabaseClient
       .from('players')
-      .insert({ ...values, active: true });
+      .insert({ ...values, active: true, group_id: currentGroupId });
   }
 
   if (result.error) {
@@ -556,6 +561,7 @@ async function loadSeasons() {
   const { data, error } = await supabaseClient
     .from('seasons')
     .select('id, name, season_number, start_date, end_date, planned_tournaments, status')
+    .eq('group_id', currentGroupId)
     .order('season_number', { ascending: true });
 
   if (error) {
@@ -599,7 +605,7 @@ document.getElementById('saveSeasonBtn').onclick = async () => {
   } else {
     result = await supabaseClient
       .from('seasons')
-      .insert({ ...values, status: 'planned' });
+      .insert({ ...values, status: 'planned', group_id: currentGroupId });
   }
 
   if (result.error) {
@@ -661,6 +667,7 @@ async function loadTournamentAdminData() {
   const { data: seasons, error: seasonError } = await supabaseClient
     .from('seasons')
     .select('id, name, season_number, planned_tournaments')
+    .eq('group_id', currentGroupId)
     .order('season_number', { ascending: true });
 
   if (seasonError) {
@@ -690,6 +697,7 @@ async function loadTournaments() {
   const { data, error } = await supabaseClient
     .from('tournaments')
     .select('id, season_id, number, title, scheduled_at, status, buy_in, rebuy_value, has_rebuy')
+    .eq('group_id', currentGroupId)
     .order('scheduled_at', { ascending: true });
 
   if (error) {
@@ -907,7 +915,7 @@ if (editingTournamentId) {
 } else {
   saveResult = await supabaseClient
     .from('tournaments')
-    .insert(values);
+    .insert({ ...values, group_id: currentGroupId });
 }
 
 const error = saveResult.error;
@@ -1045,10 +1053,19 @@ document.getElementById('logoutBtn').onclick = async () => {
   setAdmin(false);
   document.getElementById('loginMsg').textContent = 'Você saiu da administração.';
 };
-loadPlayers();
-loadSeasons();
-loadTournamentAdminData();
-verifyAdminSession();
-renderClock();
+async function startApp() {
+  await loadGroups();
+
+  if (currentGroupId) {
+    loadPlayers();
+    loadSeasons();
+    loadTournamentAdminData();
+  }
+
+  verifyAdminSession();
+  renderClock();
+}
+
+startApp();
 
 </script></body></html>
