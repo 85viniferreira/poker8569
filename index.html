@@ -1089,8 +1089,9 @@ async function loadGroupsAdminTable() {
 </td>
     </tr>
   `).join('');
-  tbody.onclick = (event) => {
+tbody.onclick = async (event) => {
   const editButton = event.target.closest('[data-edit-group]');
+  const deleteButton = event.target.closest('[data-delete-group]');
 
   if (editButton) {
     const group = data.find(
@@ -1110,84 +1111,72 @@ async function loadGroupsAdminTable() {
 
     document.getElementById('groupFormMsg').textContent =
       'Editando o grupo: ' + group.name;
+
+    return;
+  }
+
+  if (deleteButton) {
+    const group = data.find(
+      item => item.id === deleteButton.dataset.deleteGroup
+    );
+
+    if (!group) return;
+
+    const confirmed = confirm(
+      'Tem certeza que deseja excluir o grupo "' + group.name + '"?'
+    );
+
+    if (!confirmed) return;
+
+    const [playersCheck, seasonsCheck] = await Promise.all([
+      supabaseClient
+        .from('players')
+        .select('id', { count: 'exact', head: true })
+        .eq('group_id', group.id),
+
+      supabaseClient
+        .from('seasons')
+        .select('id', { count: 'exact', head: true })
+        .eq('group_id', group.id)
+    ]);
+
+    if (playersCheck.error || seasonsCheck.error) {
+      alert('Não foi possível verificar os dados vinculados ao grupo.');
+      return;
+    }
+
+    if (playersCheck.count > 0 || seasonsCheck.count > 0) {
+      alert(
+        'Este grupo possui jogadores ou campeonatos cadastrados e não pode ser excluído.'
+      );
+      return;
+    }
+
+    const adminsResult = await supabaseClient
+      .from('group_admins')
+      .delete()
+      .eq('group_id', group.id);
+
+    if (adminsResult.error) {
+      alert('Erro ao remover os administradores do grupo: ' + adminsResult.error.message);
+      return;
+    }
+
+    const deleteResult = await supabaseClient
+      .from('poker_groups')
+      .delete()
+      .eq('id', group.id);
+
+    if (deleteResult.error) {
+      alert('Erro ao excluir grupo: ' + deleteResult.error.message);
+      return;
+    }
+
+    alert('Grupo excluído com sucesso!');
+
+    await loadGroupsAdminTable();
   }
 };
-}
-let editingGroupId = null;  
-function generateGroupSlug(name) {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}  
-document.getElementById('saveGroupBtn').addEventListener('click', async () => {
-  const nameInput = document.getElementById('groupName');
-  const msg = document.getElementById('groupFormMsg');
-  const button = document.getElementById('saveGroupBtn');
-  const cancelButton = document.getElementById('cancelGroupEditBtn');
-
-  const name = nameInput.value.trim();
-
-  if (!name) {
-    msg.textContent = 'Informe o nome do grupo.';
-    return;
-  }
-
-  const slug = generateGroupSlug(name);
-
-  if (!slug) {
-    msg.textContent = 'Não foi possível gerar o identificador do grupo.';
-    return;
-  }
-
-  button.disabled = true;
-
-  const isEditing = editingGroupId !== null;
-
-  msg.textContent = isEditing
-    ? 'Salvando alterações...'
-    : 'Cadastrando grupo...';
-
-  let result;
-
-  if (isEditing) {
-    result = await supabaseClient
-      .from('poker_groups')
-      .update({
-        name: name,
-        slug: slug
-      })
-      .eq('id', editingGroupId);
-  } else {
-    result = await supabaseClient
-      .from('poker_groups')
-      .insert({
-        name: name,
-        slug: slug
-      });
-  }
-
-  button.disabled = false;
-
-  if (result.error) {
-    msg.textContent = 'Erro ao salvar grupo: ' + result.error.message;
-    return;
-  }
-
-  editingGroupId = null;
-  nameInput.value = '';
-  button.textContent = 'Cadastrar grupo';
-  cancelButton.hidden = true;
-
-  msg.textContent = isEditing
-    ? 'Grupo atualizado com sucesso!'
-    : 'Grupo cadastrado com sucesso!';
-
-  await loadGroupsAdminTable(); 
-});
   document.getElementById('cancelGroupEditBtn').addEventListener('click', () => {
   editingGroupId = null;
 
