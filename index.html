@@ -1061,6 +1061,56 @@ async function loadGroupsAdminTable() {
     </tr>
   `).join('');
 }
+function generateGroupSlug(name) {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}  
+document.getElementById('saveGroupBtn').addEventListener('click', async () => {
+  const nameInput = document.getElementById('groupName');
+  const msg = document.getElementById('groupFormMsg');
+  const button = document.getElementById('saveGroupBtn');
+
+  const name = nameInput.value.trim();
+
+  if (!name) {
+    msg.textContent = 'Informe o nome do grupo.';
+    return;
+  }
+
+  const slug = generateGroupSlug(name);
+
+  if (!slug) {
+    msg.textContent = 'Não foi possível gerar o identificador do grupo.';
+    return;
+  }
+
+  button.disabled = true;
+  msg.textContent = 'Cadastrando grupo...';
+
+  const { error } = await supabaseClient
+    .from('poker_groups')
+    .insert({
+      name: name,
+      slug: slug
+    });
+
+  button.disabled = false;
+
+  if (error) {
+    msg.textContent = 'Erro ao cadastrar grupo: ' + error.message;
+    return;
+  }
+
+  nameInput.value = '';
+  msg.textContent = 'Grupo cadastrado com sucesso!';
+
+  await loadGroupsAdminTable();
+});  
 // AUTENTICAÇÃO REAL DOS ADMINISTRADORES
 
 let adminLoggedIn = false;
