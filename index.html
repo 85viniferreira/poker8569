@@ -87,11 +87,11 @@
   </div>
 
   <div class="formrow">
-    <input type="number" id="tournamentBuyIn"
-      min="0" step="0.01" placeholder="Valor da entrada (R$)">
+    <input type="text" id="tournamentBuyIn"
+    inputmode="decimal" placeholder="Valor da entrada (R$)">
 
-    <input type="number" id="tournamentRebuy"
-      min="0" step="0.01" placeholder="Valor do rebuy (R$)">
+    <input type="text" id="tournamentRebuy"
+    inputmode="decimal" placeholder="Valor do rebuy (R$)">  
     <label style="display:flex;align-items:center;gap:8px">
   <input type="checkbox" id="tournamentHasRebuy">
   Permitir rebuy neste torneio
@@ -685,7 +685,25 @@ async function loadTournaments() {
     `;
   }).join('');
 }
+function parseMoney(value) {
+  let text = String(value || '').trim();
 
+  if (!text) return 0;
+
+  text = text.replace(/\s/g, '').replace(/^R\$/i, '');
+
+  if (text.includes(',') && text.includes('.')) {
+    text = text.replace(/\./g, '').replace(',', '.');
+  } else {
+    text = text.replace(',', '.');
+  }
+
+  const number = Number(text);
+
+  return Number.isFinite(number) && number >= 0
+    ? number
+    : NaN;
+}
 document.getElementById('saveTournamentBtn').onclick =
   async () => {
     const seasonId =
@@ -694,13 +712,24 @@ document.getElementById('saveTournamentBtn').onclick =
     const dateValue =
       document.getElementById('tournamentDate').value;
 
-    const buyInValue =
-      document.getElementById('tournamentBuyIn').value;
+    const buyInValue = parseMoney(
+      document.getElementById('tournamentBuyIn').value
+  );
 
-    const rebuyValue =
-      document.getElementById('tournamentRebuy').value;
+    const rebuyValue = parseMoney(
+      document.getElementById('tournamentRebuy').value
+  );
 
     const msg = document.getElementById('tournamentFormMsg');
+    const hasRebuy =
+  document.getElementById('tournamentHasRebuy').checked;
+
+if (!Number.isFinite(buyInValue) ||
+    (hasRebuy && !Number.isFinite(rebuyValue))) {
+  msg.textContent =
+    'Confira os valores informados. Use, por exemplo, 20 ou 20,00.';
+  return;
+}
 
     if (!seasonId || !dateValue) {
       msg.textContent =
@@ -746,11 +775,9 @@ document.getElementById('saveTournamentBtn').onclick =
       title: 'Torneio ' + nextNumber,
       scheduled_at: new Date(dateValue).toISOString(),
       status: 'planned',
-      buy_in: Number(buyInValue || 0),
-      rebuy_value: document.getElementById('tournamentHasRebuy').checked
-  ? Number(rebuyValue || 0)
-  : 0,
-has_rebuy: document.getElementById('tournamentHasRebuy').checked
+buy_in: buyInValue,
+rebuy_value: hasRebuy ? rebuyValue : 0,
+has_rebuy: hasRebuy
     };
 
     msg.textContent = 'Salvando torneio...';
