@@ -196,6 +196,43 @@
     </div>
 
   </div>
+    <div class="card section-gap" id="groupAdminPanel" hidden>
+    <h2>Gerenciar grupos</h2>
+
+    <div class="formrow">
+      <input
+        type="text"
+        id="groupName"
+        placeholder="Nome do novo grupo"
+        maxlength="60"
+      >
+
+      <button class="btn primary" id="saveGroupBtn">
+        Cadastrar grupo
+      </button>
+    </div>
+
+    <p class="notice" id="groupFormMsg">
+      Cadastre e gerencie os grupos do Poker 8569.
+    </p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Grupo</th>
+            <th>Identificador</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="groupsTableBody">
+          <tr>
+            <td colspan="3" class="muted">Carregando grupos...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
   <div class="card section-gap">
     <h2>Perfil do jogador</h2>
@@ -719,14 +756,14 @@ async function loadTournaments() {
 
   if (error) {
     tbody.innerHTML =
-      '<tr><td colspan="4">Erro ao carregar torneios: ' +
+      '<tr><td colspan="8">Erro ao carregar torneios: ' +
       escapePlayer(error.message) + '</td></tr>';
     return;
   }
   tournamentsData = data || [];
   if (!data || !data.length) {
     tbody.innerHTML =
-      '<tr><td colspan="5" class="muted">Nenhum torneio cadastrado.</td></tr>';
+      '<tr><td colspan="8" class="muted">Nenhum torneio cadastrado.</td></tr>';
     return;
   }
 
@@ -795,6 +832,9 @@ document.getElementById('tournamentsTableBody').onclick = e => {
 
   document.getElementById('tournamentRebuy').value =
     tournament.rebuy_value ?? '';
+
+  document.getElementById('tournamentHasRebuy').checked =
+    tournament.has_rebuy;
 
   document.getElementById('tournamentRebuy').disabled =
       !tournament.has_rebuy; 
@@ -924,12 +964,14 @@ if (editingTournamentId) {
   saveResult = await supabaseClient
     .from('tournaments')
     .update({
+      season_id: values.season_id,
       scheduled_at: values.scheduled_at,
       buy_in: values.buy_in,
       rebuy_value: values.rebuy_value,
       has_rebuy: values.has_rebuy
     })
-    .eq('id', editingTournamentId);
+    .eq('id', editingTournamentId)
+    .eq('group_id', currentGroupId);
 } else {
   saveResult = await supabaseClient
     .from('tournaments')
@@ -981,6 +1023,44 @@ document.getElementById('pauseClock').onclick=stopClock;
 document.getElementById('resetClock').onclick=()=>{if(confirm('Reiniciar o relógio? Ele voltará ao nível 1, com 10:00.')){stopClock();currentLevel=0;secondsLeft=600;inBreak=false;breakSeconds=1200;renderClock();}};
 document.getElementById('nextLevel').onclick=()=>{stopClock();advanceLevel();};
 document.getElementById('prevLevel').onclick=()=>{stopClock();if(inBreak){inBreak=false;currentLevel=3;secondsLeft=600;}else if(currentLevel>0){currentLevel--;secondsLeft=600;}renderClock();};
+async function loadGroupsAdminTable() {
+  const tbody = document.getElementById('groupsTableBody');
+
+  const { data, error } = await supabaseClient
+    .from('poker_groups')
+    .select('id, name, slug')
+    .order('name');
+
+  if (error) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3">Erro ao carregar grupos: ${
+          escapePlayer(error.message)
+        }</td>
+      </tr>
+    `;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3" class="muted">
+          Nenhum grupo cadastrado.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = data.map(group => `
+    <tr>
+      <td>${escapePlayer(group.name)}</td>
+      <td>${escapePlayer(group.slug)}</td>
+      <td>—</td>
+    </tr>
+  `).join('');
+}
 // AUTENTICAÇÃO REAL DOS ADMINISTRADORES
 
 let adminLoggedIn = false;
@@ -1044,6 +1124,10 @@ async function checkAdminAccess(userId) {
 function setAdmin(on, globalAdmin = false) {
   adminLoggedIn = on;
   isGlobalAdmin = on && globalAdmin;
+  document.getElementById('groupAdminPanel').hidden = !isGlobalAdmin;
+  if (isGlobalAdmin) {
+  loadGroupsAdminTable();
+}
 
   document.getElementById('playerAdminPanel').hidden = !on;
   document.getElementById('seasonAdminPanel').hidden = !on;
@@ -1121,6 +1205,7 @@ document.getElementById('loginBtn').onclick = async () => {
 
   if (!access.authorized) {
     setAdmin(false);
+    await supabaseClient.auth.signOut();
 
     msg.textContent = access.error
       ? 'Erro ao verificar permissões: ' + access.error
