@@ -18,7 +18,77 @@
 <div class="historic" id="championsView"><div class="card"><div class="cardhead"><div><h2>Campeões de cada temporada</h2><div class="muted">Histórico dos vencedores dos dois rankings de cada campeonato.</div></div><span class="tag">Hall dos campeões</span></div><table><thead><tr><th>Temporada</th><th>Campeão — pontos</th><th>Campeão — pódios</th></tr></thead><tbody><tr><td>Campeonato 1</td><td>Vinicius</td><td>Rafael</td></tr><tr><td>Campeonato 2</td><td>Rafael</td><td>Eduardo</td></tr><tr><td>Campeonato 3</td><td>Eduardo</td><td>Vinicius</td></tr></tbody></table></div></div>
 </section>
 <section class="page" id="page-live"><div class="eyebrow">Painel da partida</div><div class="cardhead"><div><h1>Ao Vivo</h1><p class="sub">Painel público do torneio em andamento.</p></div><button class="btn" id="tvBtn">⛶ Modo TV</button></div><div class="live-layout"><div class="card live-main"><div class="level">NÍVEL ATUAL · NÍVEL 4</div><div class="muted">BLINDS</div><div class="blinds">400 / 800</div><div class="clock" id="clock">08:42</div><div class="muted">TEMPO RESTANTE</div><div class="live-next" id="liveNext">Próximo nível · 500 / 1.000 · Nível 5</div><div class="admin-live-controls" id="adminLiveControls" hidden><div class="control-title">CONTROLES DO ORGANIZADOR</div><div class="control-buttons"><button class="btn primary" id="startClock">▶ Iniciar</button><button class="btn" id="pauseClock">Ⅱ Pausar</button><button class="btn" id="resetClock">↺ Reiniciar</button></div><div class="control-buttons"><button class="btn" id="prevLevel">− Voltar nível</button><button class="btn" id="nextLevel">+ Avançar nível</button></div><p class="notice">Visível somente enquanto a sessão demonstrativa de administrador estiver ativa.</p></div><div class="live-data"><div class="stat"><small>Jogadores</small><b>5 de 6</b></div><div class="stat"><small>Fichas em jogo</small><b>60.000</b></div><div class="stat"><small>Entradas</small><b>R$ 120</b></div><div class="stat"><small>Rebuys</small><b>1</b></div><div class="stat"><small>Fundo campeonato</small><b>R$ 20</b></div><div class="stat"><small>Total em disputa</small><b>R$ 120</b></div></div><div class="card section-gap" style="text-align:left"><h3>Premiação do torneio</h3><div class="listrow"><span>1º lugar · 70%</span><b style="color:var(--gold)">R$ 84,00</b></div><div class="listrow"><span>2º lugar · 30%</span><b style="color:var(--gold)">R$ 36,00</b></div></div></div><aside class="card"><div class="cardhead"><h2>Mãos do Poker</h2><span class="tag">Maior → menor</span></div><div class="hands" id="hands"></div></aside></div><p class="notice">Painel demonstrativo. Relógio, blinds e valores serão sincronizados com a administração na versão conectada.</p></section>
-<section class="page" id="page-players"><div class="eyebrow">Cadastro e desempenho</div><h1>Jogadores</h1><p class="sub">Consulte o perfil e o histórico de cada participante.</p><div class="toolbar"><select class="select" id="playerSelect"><option>Vinicius</option><option>Rafael</option><option>Eduardo</option><option>Marcos</option><option>Lucas</option><option>André</option><option>Pedro</option><option>Bruno</option></select></div><div class="grid"><div class="card"><h2 id="playerName">Vinicius</h2><div class="stats"><div class="stat"><small>Títulos de temporada</small><b>2</b></div><div class="stat"><small>Vitórias em torneios</small><b>12</b></div><div class="stat"><small>Pódios</small><b>25</b></div><div class="stat"><small>2º lugares</small><b>8</b></div><div class="stat"><small>3º lugares</small><b>5</b></div><div class="stat"><small>Pontos históricos</small><b>286</b></div></div></div><div class="card"><h2>Histórico por temporada</h2><table><thead><tr><th>Campeonato</th><th>Ranking pontos</th><th>Ranking pódios</th><th>Vitórias</th></tr></thead><tbody><tr><td>1</td><td>1º</td><td>2º</td><td>4</td></tr><tr><td>2</td><td>2º</td><td>3º</td><td>3</td></tr><tr><td>3</td><td>1º</td><td>1º</td><td>5</td></tr></tbody></table></div></div></section>
+<section class="page" id="page-players">
+  <div class="eyebrow">Cadastro e desempenho</div>
+  <h1>Jogadores</h1>
+  <p class="sub">Cadastro, consulta e histórico dos participantes do Poker 8569.</p>
+
+  <div class="grid season-grid">
+
+    <div class="card" id="playerAdminPanel" hidden>
+      <h2>Cadastrar jogador</h2>
+
+      <div class="formrow">
+        <input type="text" id="playerFirstName" placeholder="Nome" maxlength="60">
+        <input type="text" id="playerSurname" placeholder="Sobrenome" maxlength="80">
+      </div>
+
+      <div class="formrow">
+        <input type="text" id="playerNickname" placeholder="Apelido (identificação nos torneios)" maxlength="40">
+      </div>
+
+      <div class="formrow">
+        <button class="btn primary" id="savePlayerBtn">Cadastrar jogador</button>
+        <button class="btn" id="cancelEditBtn" hidden>Cancelar edição</button>
+      </div>
+
+      <p class="notice" id="playerFormMsg">Preencha os dados para cadastrar um jogador.</p>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">
+        <h2>Jogadores cadastrados</h2>
+        <span class="tag">Lista geral</span>
+      </div>
+
+      <input type="text" id="playerSearch" placeholder="Buscar jogador..." style="width:100%;margin-bottom:14px">
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Jogador</th>
+              <th>Apelido</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="playersTableBody">
+            <tr><td colspan="5" class="muted">Carregando jogadores...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="notice" id="playersListMsg"></p>
+    </div>
+
+  </div>
+
+  <div class="card section-gap">
+    <h2>Perfil do jogador</h2>
+    <div class="toolbar">
+      <select class="select" id="playerSelect">
+        <option value="">Selecione um jogador</option>
+      </select>
+    </div>
+
+    <h3 id="playerName">Nenhum jogador selecionado</h3>
+    <div id="playerProfile" class="muted">
+      Selecione um participante para consultar seu perfil e histórico.
+    </div>
+  </div>
+</section>
 <section class="page" id="page-duels"><div class="eyebrow">Histórico de eliminações</div><h1>Confrontos 1x1</h1><p class="sub">Compare dois jogadores e veja quem eliminou quem e em qual colocação o eliminado terminou.</p><div class="toolbar"><select class="select"><option>Vinicius</option><option>Rafael</option><option>Eduardo</option></select><span class="muted">contra</span><select class="select"><option>Rafael</option><option>Vinicius</option><option>Marcos</option></select><button class="btn primary">Consultar confronto</button></div><div class="card"><h2>Histórico do confronto</h2><table><thead><tr><th>Campeonato</th><th>Torneio</th><th>Eliminou</th><th>Foi eliminado</th><th>Colocação final</th></tr></thead><tbody><tr><td>Campeonato 1</td><td>Torneio 2</td><td>Vinicius</td><td>Rafael</td><td>3º</td></tr><tr><td>Campeonato 2</td><td>Torneio 4</td><td>Rafael</td><td>Vinicius</td><td>2º</td></tr><tr><td>Campeonato 3</td><td>Torneio 1</td><td>Vinicius</td><td>Rafael</td><td>5º</td></tr></tbody></table><p class="notice">Também será possível filtrar por temporada ou consultar o histórico total.</p></div></section>
 <section class="page" id="page-finance"><div class="eyebrow">Entradas e premiações</div><h1>Financeiro</h1><p class="sub">Consulta pública dos valores arrecadados, premiações e fundo acumulado.</p><div class="toolbar"><select class="select"><option>Todos os campeonatos</option><option>Campeonato 1</option><option>Campeonato 2</option></select><select class="select"><option>Todos os torneios</option><option>Torneio 1</option><option>Torneio 2</option></select></div><div class="stats"><div class="stat"><small>Entradas arrecadadas</small><b>R$ 1.200</b></div><div class="stat"><small>Rebuys</small><b>R$ 160</b></div><div class="stat"><small>Fundo acumulado</small><b>R$ 200</b></div></div><div class="card"><h2>Movimentação por torneio</h2><table><thead><tr><th>Campeonato</th><th>Torneio</th><th>Entradas</th><th>Rebuys</th><th>Fundo</th><th>Premiação</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>R$ 120</td><td>R$ 20</td><td>R$ 20</td><td>R$ 120</td></tr><tr><td>1</td><td>2</td><td>R$ 120</td><td>R$ 0</td><td>R$ 20</td><td>R$ 100</td></tr><tr><td>1</td><td>3</td><td>R$ 120</td><td>R$ 20</td><td>R$ 20</td><td>R$ 120</td></tr></tbody></table></div></section>
 <section class="page" id="page-rules"><div class="eyebrow">Regulamento</div><h1>Regras</h1><p class="sub">Regras gerais dos campeonatos e torneios.</p><div class="rule-list"><div class="rule"><b>Formato</b>10 torneios por campeonato, distribuídos em 5 etapas, com dois torneios por noite.</div><div class="rule"><b>Buy-in e fichas</b>Entrada de R$ 20 por jogador e stack inicial de 10.000 fichas.</div><div class="rule"><b>Pontualidade</b>Bônus de 1.000 fichas para quem estiver presente no horário definido para início.</div><div class="rule"><b>Entrada tardia</b>Permitida até o fim do nível 4.</div><div class="rule"><b>Rebuy</b>Permitido no Torneio 1 até o fim do nível 4. Torneio 2 sem rebuy.</div><div class="rule"><b>Premiação</b>70% para o primeiro e 30% para o segundo. R$ 20 fixos por torneio vão para o fundo do campeonato.</div><div class="rule"><b>Pontuação</b>1º: 10 pontos; 2º: 7; 3º: 5; 4º: 3; 5º: 2; 6º em diante: 1; ausência: 0.</div><div class="rule"><b>Ranking da temporada</b>Descartam-se os dois piores resultados dos 10 torneios. Desempates seguem o regulamento completo.</div><div class="rule"><b>Heads-up</b>Com 70% ou mais das fichas, vitória imediata. Abaixo disso, acordo ou disputa de mais 10 blinds; persistindo, vence quem tiver mais fichas.</div><div class="rule"><b>Fundo final</b>50% para campeão do ranking de pontos e 50% para campeão do ranking de pódios.</div></div></section>
@@ -47,7 +117,211 @@ const seasonView=document.getElementById('seasonView'),historic=document.getElem
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+b.dataset.page).classList.add('active');document.body.classList.remove('tv-mode');window.scrollTo(0,0)});
 const handData=[[['A','♠'],['K','♠'],['Q','♠'],['J','♠'],['10','♠'],'Royal Flush'],[['9','♥'],['8','♥'],['7','♥'],['6','♥'],['5','♥'],'Straight Flush'],[['K','♠'],['K','♥'],['K','♦'],['K','♣'],['4','♠'],'Quadra'],[['Q','♠'],['Q','♥'],['Q','♦'],['8','♣'],['8','♦'],'Full House'],[['A','♦'],['J','♦'],['8','♦'],['5','♦'],['2','♦'],'Flush'],[['9','♠'],['8','♥'],['7','♦'],['6','♣'],['5','♠'],'Sequência'],[['7','♠'],['7','♥'],['7','♦'],['K','♣'],['2','♥'],'Trinca'],[['J','♠'],['J','♦'],['4','♣'],['4','♥'],['A','♠'],'Dois pares'],[['10','♠'],['10','♦'],['K','♥'],['7','♣'],['3','♠'],'Um par'],[['A','♠'],['J','♥'],['8','♦'],['5','♣'],['2','♠'],'Carta alta']];document.getElementById('hands').innerHTML=handData.map(h=>`<div class="hand"><div class="cards">${h.slice(0,5).map(c=>`<span class="playing-card ${['♥','♦'].includes(c[1])?'red':''}">${c[0]}${c[1]}</span>`).join('')}</div><span class="handname">${h[5]}</span></div>`).join('');
 document.getElementById('tvBtn').onclick=()=>{document.body.classList.toggle('tv-mode');document.getElementById('tvBtn').textContent=document.body.classList.contains('tv-mode')?'Sair do modo TV':'⛶ Modo TV'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('tv-mode');document.getElementById('tvBtn').textContent='⛶ Modo TV'}});
-document.getElementById('playerSelect').onchange=e=>document.getElementById('playerName').textContent=e.target.value;
+// CADASTRO E CONSULTA DE JOGADORES
+let playersData = [];
+let editingPlayerId = null;
+
+const playerFormMsg = document.getElementById('playerFormMsg');
+const playersTableBody = document.getElementById('playersTableBody');
+
+function escapePlayer(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;',
+    '"':'&quot;', "'":'&#39;'
+  })[c]);
+}
+
+function resetPlayerForm() {
+  editingPlayerId = null;
+  document.getElementById('playerFirstName').value = '';
+  document.getElementById('playerSurname').value = '';
+  document.getElementById('playerNickname').value = '';
+  document.getElementById('savePlayerBtn').textContent = 'Cadastrar jogador';
+  document.getElementById('cancelEditBtn').hidden = true;
+  playerFormMsg.textContent = 'Preencha os dados para cadastrar um jogador.';
+}
+
+function showPlayerProfile(id) {
+  const p = playersData.find(x => x.id === id);
+  const name = document.getElementById('playerName');
+  const profile = document.getElementById('playerProfile');
+
+  if (!p) {
+    name.textContent = 'Nenhum jogador selecionado';
+    profile.textContent = 'Selecione um participante para consultar seu perfil.';
+    return;
+  }
+
+  name.textContent = `${p.name} ${p.surname || ''}`.trim();
+  profile.innerHTML = `
+    <div class="pills">
+      <span class="pill">${escapePlayer(p.player_code)}</span>
+      <span class="pill">Apelido: ${escapePlayer(p.nickname || 'Não informado')}</span>
+      <span class="pill">${p.active ? 'Ativo' : 'Inativo'}</span>
+    </div>
+    <p class="notice">As estatísticas e o histórico serão preenchidos quando conectarmos os resultados dos torneios.</p>
+  `;
+}
+
+function renderPlayers() {
+  const search = document.getElementById('playerSearch').value
+    .trim().toLowerCase();
+
+  const filtered = playersData.filter(p =>
+    `${p.name} ${p.surname || ''} ${p.nickname || ''} ${p.player_code || ''}`
+      .toLowerCase().includes(search)
+  );
+
+  if (!filtered.length) {
+    playersTableBody.innerHTML =
+      '<tr><td colspan="5" class="muted">Nenhum jogador encontrado.</td></tr>';
+  } else {
+    playersTableBody.innerHTML = filtered.map(p => `
+      <tr>
+        <td class="rank">${escapePlayer(p.player_code)}</td>
+        <td class="player">${escapePlayer(p.name)} ${escapePlayer(p.surname || '')}</td>
+        <td>${escapePlayer(p.nickname || '—')}</td>
+        <td>${p.active ? 'Ativo' : 'Inativo'}</td>
+        <td>
+          ${adminLoggedIn ? `
+            <button class="btn" data-player-action="edit"
+              data-player-id="${p.id}">Editar</button>
+            <button class="btn" data-player-action="toggle"
+              data-player-id="${p.id}">${p.active ? 'Inativar' : 'Ativar'}</button>
+          ` : '—'}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  const select = document.getElementById('playerSelect');
+  const previous = select.value;
+
+  select.innerHTML = '<option value="">Selecione um jogador</option>' +
+    playersData.map(p => `
+      <option value="${p.id}">${escapePlayer(p.nickname || p.name)}${p.active ? '' : ' (Inativo)'}</option>
+    `).join('');
+
+  if (playersData.some(p => p.id === previous)) {
+    select.value = previous;
+    showPlayerProfile(previous);
+  } else {
+    select.value = '';
+    showPlayerProfile('');
+  }
+
+  document.getElementById('playersListMsg').textContent =
+    `${playersData.length} jogador(es) cadastrado(s).`;
+}
+
+async function loadPlayers() {
+  playersTableBody.innerHTML =
+    '<tr><td colspan="5" class="muted">Carregando jogadores...</td></tr>';
+
+  const { data, error } = await supabaseClient
+    .from('players')
+    .select('id, name, surname, nickname, active, player_number, player_code')
+    .order('player_number', { ascending: true });
+
+  if (error) {
+    playersTableBody.innerHTML =
+      '<tr><td colspan="5">Erro ao carregar jogadores.</td></tr>';
+    document.getElementById('playersListMsg').textContent = error.message;
+    return;
+  }
+
+  playersData = data || [];
+  renderPlayers();
+}
+
+document.getElementById('savePlayerBtn').onclick = async () => {
+  const name = document.getElementById('playerFirstName').value.trim();
+  const surname = document.getElementById('playerSurname').value.trim();
+  const nickname = document.getElementById('playerNickname').value.trim();
+
+  if (!name || !nickname) {
+    playerFormMsg.textContent = 'Informe pelo menos o nome e o apelido.';
+    return;
+  }
+
+  playerFormMsg.textContent = 'Salvando jogador...';
+
+  const values = { name, surname, nickname };
+
+  let result;
+
+  if (editingPlayerId) {
+    result = await supabaseClient
+      .from('players')
+      .update(values)
+      .eq('id', editingPlayerId);
+  } else {
+    result = await supabaseClient
+      .from('players')
+      .insert({ ...values, active: true });
+  }
+
+  if (result.error) {
+    playerFormMsg.textContent = 'Erro ao salvar: ' + result.error.message;
+    return;
+  }
+
+  playerFormMsg.textContent = editingPlayerId
+    ? 'Jogador atualizado com sucesso!'
+    : 'Jogador cadastrado com sucesso!';
+
+  resetPlayerForm();
+  await loadPlayers();
+};
+
+document.getElementById('cancelEditBtn').onclick = resetPlayerForm;
+
+document.getElementById('playerSearch').oninput = renderPlayers;
+
+document.getElementById('playerSelect').onchange = e => {
+  showPlayerProfile(e.target.value);
+};
+
+playersTableBody.onclick = async e => {
+  const button = e.target.closest('button[data-player-action]');
+  if (!button || !adminLoggedIn) return;
+
+  const id = button.dataset.playerId;
+  const action = button.dataset.playerAction;
+  const player = playersData.find(p => p.id === id);
+
+  if (!player) return;
+
+  if (action === 'edit') {
+    editingPlayerId = id;
+    document.getElementById('playerFirstName').value = player.name || '';
+    document.getElementById('playerSurname').value = player.surname || '';
+    document.getElementById('playerNickname').value = player.nickname || '';
+    document.getElementById('savePlayerBtn').textContent = 'Salvar alterações';
+    document.getElementById('cancelEditBtn').hidden = false;
+    playerFormMsg.textContent = 'Editando ' + player.nickname;
+    document.getElementById('playerFirstName').focus();
+  }
+
+  if (action === 'toggle') {
+    const operation = player.active ? 'inativar' : 'reativar';
+
+    if (!confirm(`Deseja ${operation} o jogador ${player.nickname}?`)) return;
+
+    const { error } = await supabaseClient
+      .from('players')
+      .update({ active: !player.active })
+      .eq('id', id);
+
+    if (error) {
+      document.getElementById('playersListMsg').textContent =
+        'Erro ao atualizar: ' + error.message;
+      return;
+    }
+
+    await loadPlayers();
+  }
+};
 
 // Relógio e blinds funcionais no protótipo. A sincronização entre dispositivos
 // e a autorização segura dependem do backend da versão conectada.
@@ -75,6 +349,8 @@ let adminLoggedIn = false;
 
 function setAdmin(on) {
   adminLoggedIn = on;
+  document.getElementById('playerAdminPanel').hidden = !on;
+  renderPlayers();
   document.getElementById('adminLiveControls').hidden = !on;
   document.getElementById('logoutBtn').hidden = !on;
   document.getElementById('loginBtn').hidden = on;
@@ -155,7 +431,7 @@ document.getElementById('logoutBtn').onclick = async () => {
   setAdmin(false);
   document.getElementById('loginMsg').textContent = 'Você saiu da administração.';
 };
-
+loadPlayers();
 verifyAdminSession();
 renderClock();
 
