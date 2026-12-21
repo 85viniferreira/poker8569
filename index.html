@@ -9,6 +9,60 @@
 <button class="nav" data-page="live">Ao Vivo</button><button class="nav active" data-page="championships">Campeonatos</button><button class="nav" data-page="players">Jogadores</button><button class="nav" data-page="duels">Confrontos 1x1</button><button class="nav" data-page="finance">Financeiro</button><button class="nav" data-page="rules">Regras</button><button class="nav" data-page="admin">Administração</button></nav></header>
 <main>
 <section class="page active" id="page-championships"><div class="eyebrow">Temporadas e histórico</div><h1>Campeonatos</h1><p class="sub">Classificação da temporada, resultados de cada torneio e desempenho histórico.</p>
+<div class="card section-gap" id="seasonAdminPanel" hidden>
+  <div class="cardhead">
+    <div>
+      <h2>Gerenciar campeonatos</h2>
+      <div class="muted">Cadastro e administração das temporadas.</div>
+    </div>
+    <span class="tag">Administração</span>
+  </div>
+
+  <h3 id="seasonFormTitle">Cadastrar campeonato</h3>
+
+  <div class="formrow">
+    <input type="text" id="seasonName"
+      placeholder="Nome do campeonato (ex.: Campeonato 1)">
+    <input type="date" id="seasonStartDate">
+  </div>
+
+  <div class="formrow">
+    <input type="number" id="seasonPlannedTournaments"
+      min="1" max="100" value="10"
+      placeholder="Torneios previstos">
+    <button class="btn primary" id="saveSeasonBtn">
+      Cadastrar campeonato
+    </button>
+    <button class="btn" id="cancelSeasonEditBtn" hidden>
+      Cancelar
+    </button>
+  </div>
+
+  <p class="notice" id="seasonFormMsg">
+    Informe o nome, a data de início e a quantidade prevista de torneios.
+  </p>
+
+  <div class="divider"></div>
+
+  <h3>Campeonatos cadastrados</h3>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Nº</th>
+          <th>Campeonato</th>
+          <th>Início</th>
+          <th>Torneios previstos</th>
+          <th>Status</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody id="seasonsTableBody">
+        <tr><td colspan="6" class="muted">Carregando campeonatos...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>  
 <div class="toolbar"><select class="select" id="season"><option value="1">Campeonato 1</option><option value="2">Campeonato 2</option><option value="3">Campeonato 3</option></select><div class="switch"><button class="active" id="seasonBtn">Temporada</button><button id="allBtn">Todos os Campeonatos</button><button id="champBtn">Campeões</button></div></div>
 <div id="seasonView"><div class="card" style="margin-bottom:16px"><div class="cardhead"><div><h2 id="seasonTitle">Campeonato 1</h2><div class="muted">10 torneios · 5 etapas · descarte dos 2 piores somente a partir de 3 torneios</div></div><span class="tag">Temporada selecionada</span></div><div class="pills"><span class="pill">Campeão: Vinicius</span><span class="pill">Campeão de pódios: Rafael</span><span class="pill">Fundo acumulado: R$ 200,00</span></div></div>
 <div class="grid season-grid"><div class="card"><div class="cardhead"><h2>Ranking de pontos</h2><span class="tag">Até 2 descartes</span></div><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">4º</th><th class="num">5º</th><th class="num">6º+</th><th class="num">Pontos válidos</th></tr></thead><tbody id="seasonPoints"></tbody></table></div></div>
@@ -322,7 +376,174 @@ playersTableBody.onclick = async e => {
     await loadPlayers();
   }
 };
+// GERENCIAMENTO DE CAMPEONATOS
+let seasonsData = [];
+let editingSeasonId = null;
 
+const seasonFormMsg = document.getElementById('seasonFormMsg');
+const seasonsTableBody = document.getElementById('seasonsTableBody');
+
+function resetSeasonForm() {
+  editingSeasonId = null;
+
+  const nextNumber = seasonsData.length
+    ? Math.max(...seasonsData.map(s => Number(s.season_number))) + 1
+    : 1;
+
+  document.getElementById('seasonName').value =
+    'Campeonato ' + nextNumber;
+
+  document.getElementById('seasonStartDate').value = '';
+  document.getElementById('seasonPlannedTournaments').value = 10;
+
+  document.getElementById('seasonFormTitle').textContent =
+    'Cadastrar campeonato';
+
+  document.getElementById('saveSeasonBtn').textContent =
+    'Cadastrar campeonato';
+
+  document.getElementById('cancelSeasonEditBtn').hidden = true;
+
+  seasonFormMsg.textContent =
+    'Informe o nome, a data de início e a quantidade prevista de torneios.';
+}
+
+function renderSeasons() {
+  if (!seasonsData.length) {
+    seasonsTableBody.innerHTML =
+      '<tr><td colspan="6" class="muted">Nenhum campeonato cadastrado.</td></tr>';
+    return;
+  }
+
+  seasonsTableBody.innerHTML = seasonsData.map(s => {
+    const status = {
+      planned: 'Planejado',
+      active: 'Em andamento',
+      finished: 'Encerrado'
+    }[s.status] || s.status;
+
+    const date = s.start_date
+      ? s.start_date.split('-').reverse().join('/')
+      : '—';
+
+    return `
+      <tr>
+        <td class="rank">${s.season_number}</td>
+        <td class="player">${escapePlayer(s.name)}</td>
+        <td>${date}</td>
+        <td>${s.planned_tournaments}</td>
+        <td>${status}</td>
+        <td>
+          ${adminLoggedIn ? `
+            <button class="btn" data-season-edit="${s.id}">
+              Editar
+            </button>
+          ` : '—'}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function loadSeasons() {
+  seasonsTableBody.innerHTML =
+    '<tr><td colspan="6" class="muted">Carregando campeonatos...</td></tr>';
+
+  const { data, error } = await supabaseClient
+    .from('seasons')
+    .select('id, name, season_number, start_date, end_date, planned_tournaments, status')
+    .order('season_number', { ascending: true });
+
+  if (error) {
+    seasonsTableBody.innerHTML =
+      '<tr><td colspan="6">Erro ao carregar campeonatos.</td></tr>';
+
+    seasonFormMsg.textContent = error.message;
+    return;
+  }
+
+  seasonsData = data || [];
+  renderSeasons();
+  resetSeasonForm();
+}
+
+document.getElementById('saveSeasonBtn').onclick = async () => {
+  const name = document.getElementById('seasonName').value.trim();
+  const start_date = document.getElementById('seasonStartDate').value;
+  const planned_tournaments = Number(
+    document.getElementById('seasonPlannedTournaments').value
+  );
+
+  if (!name || !start_date || !Number.isInteger(planned_tournaments) ||
+      planned_tournaments < 1 || planned_tournaments > 100) {
+    seasonFormMsg.textContent =
+      'Preencha o nome, a data de início e uma quantidade entre 1 e 100 torneios.';
+    return;
+  }
+
+  seasonFormMsg.textContent = 'Salvando campeonato...';
+
+  const values = { name, start_date, planned_tournaments };
+
+  let result;
+
+  if (editingSeasonId) {
+    result = await supabaseClient
+      .from('seasons')
+      .update(values)
+      .eq('id', editingSeasonId);
+  } else {
+    result = await supabaseClient
+      .from('seasons')
+      .insert({ ...values, status: 'planned' });
+  }
+
+  if (result.error) {
+    seasonFormMsg.textContent =
+      'Erro ao salvar: ' + result.error.message;
+    return;
+  }
+
+  seasonFormMsg.textContent = 'Campeonato salvo com sucesso!';
+
+  await loadSeasons();
+};
+
+document.getElementById('cancelSeasonEditBtn').onclick =
+  resetSeasonForm;
+
+seasonsTableBody.onclick = e => {
+  const button = e.target.closest('[data-season-edit]');
+  if (!button || !adminLoggedIn) return;
+
+  const season = seasonsData.find(
+    s => s.id === button.dataset.seasonEdit
+  );
+
+  if (!season) return;
+
+  editingSeasonId = season.id;
+
+  document.getElementById('seasonName').value = season.name;
+  document.getElementById('seasonStartDate').value =
+    season.start_date || '';
+
+  document.getElementById('seasonPlannedTournaments').value =
+    season.planned_tournaments;
+
+  document.getElementById('seasonFormTitle').textContent =
+    'Editar campeonato';
+
+  document.getElementById('saveSeasonBtn').textContent =
+    'Salvar alterações';
+
+  document.getElementById('cancelSeasonEditBtn').hidden = false;
+
+  seasonFormMsg.textContent =
+    'Editando ' + season.name;
+};
+
+resetSeasonForm();
 // Relógio e blinds funcionais no protótipo. A sincronização entre dispositivos
 // e a autorização segura dependem do backend da versão conectada.
 const blindLevels=[[100,200],[200,400],[300,600],[400,800],[500,1000],[600,1200],[800,1600],[1000,2000],[1500,3000],[2000,4000],[3000,6000],[4000,8000],[5000,10000],[8000,16000],[10000,20000]];
@@ -350,7 +571,9 @@ let adminLoggedIn = false;
 function setAdmin(on) {
   adminLoggedIn = on;
   document.getElementById('playerAdminPanel').hidden = !on;
+  document.getElementById('seasonAdminPanel').hidden = !on;
   renderPlayers();
+  renderSeasons();
   document.getElementById('adminLiveControls').hidden = !on;
   document.getElementById('logoutBtn').hidden = !on;
   document.getElementById('loginBtn').hidden = on;
@@ -432,6 +655,7 @@ document.getElementById('logoutBtn').onclick = async () => {
   document.getElementById('loginMsg').textContent = 'Você saiu da administração.';
 };
 loadPlayers();
+loadSeasons();
 verifyAdminSession();
 renderClock();
 
