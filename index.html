@@ -241,12 +241,15 @@
         type="text"
         id="groupName"
         placeholder="Nome do novo grupo"
-        maxlength="60"
-      >
+        maxlength="60">
 
       <button class="btn primary" id="saveGroupBtn">
-        Cadastrar grupo
-      </button>
+  Cadastrar grupo
+</button>
+
+<button class="btn" id="cancelGroupEditBtn" hidden>
+  Cancelar edição
+</button>
     </div>
 
     <p class="notice" id="groupFormMsg">
@@ -1080,10 +1083,37 @@ async function loadGroupsAdminTable() {
     <tr>
       <td>${escapePlayer(group.name)}</td>
       <td>${escapePlayer(group.slug)}</td>
-      <td>—</td>
+<td>
+  <button class="btn" data-edit-group="${group.id}">Editar</button>
+  <button class="btn" data-delete-group="${group.id}">Excluir</button>
+</td>
     </tr>
   `).join('');
+  tbody.onclick = (event) => {
+  const editButton = event.target.closest('[data-edit-group]');
+
+  if (editButton) {
+    const group = data.find(
+      item => item.id === editButton.dataset.editGroup
+    );
+
+    if (!group) return;
+
+    editingGroupId = group.id;
+
+    document.getElementById('groupName').value = group.name;
+
+    document.getElementById('saveGroupBtn').textContent =
+      'Salvar alterações';
+
+    document.getElementById('cancelGroupEditBtn').hidden = false;
+
+    document.getElementById('groupFormMsg').textContent =
+      'Editando o grupo: ' + group.name;
+  }
+};
 }
+let editingGroupId = null;  
 function generateGroupSlug(name) {
   return name
     .normalize('NFD')
@@ -1097,6 +1127,7 @@ document.getElementById('saveGroupBtn').addEventListener('click', async () => {
   const nameInput = document.getElementById('groupName');
   const msg = document.getElementById('groupFormMsg');
   const button = document.getElementById('saveGroupBtn');
+  const cancelButton = document.getElementById('cancelGroupEditBtn');
 
   const name = nameInput.value.trim();
 
@@ -1113,27 +1144,63 @@ document.getElementById('saveGroupBtn').addEventListener('click', async () => {
   }
 
   button.disabled = true;
-  msg.textContent = 'Cadastrando grupo...';
 
-  const { error } = await supabaseClient
-    .from('poker_groups')
-    .insert({
-      name: name,
-      slug: slug
-    });
+  const isEditing = editingGroupId !== null;
+
+  msg.textContent = isEditing
+    ? 'Salvando alterações...'
+    : 'Cadastrando grupo...';
+
+  let result;
+
+  if (isEditing) {
+    result = await supabaseClient
+      .from('poker_groups')
+      .update({
+        name: name,
+        slug: slug
+      })
+      .eq('id', editingGroupId);
+  } else {
+    result = await supabaseClient
+      .from('poker_groups')
+      .insert({
+        name: name,
+        slug: slug
+      });
+  }
 
   button.disabled = false;
 
-  if (error) {
-    msg.textContent = 'Erro ao cadastrar grupo: ' + error.message;
+  if (result.error) {
+    msg.textContent = 'Erro ao salvar grupo: ' + result.error.message;
     return;
   }
 
+  editingGroupId = null;
   nameInput.value = '';
-  msg.textContent = 'Grupo cadastrado com sucesso!';
+  button.textContent = 'Cadastrar grupo';
+  cancelButton.hidden = true;
 
-  await loadGroupsAdminTable();
-});  
+  msg.textContent = isEditing
+    ? 'Grupo atualizado com sucesso!'
+    : 'Grupo cadastrado com sucesso!';
+
+  await loadGroupsAdminTable(); 
+});
+  document.getElementById('cancelGroupEditBtn').addEventListener('click', () => {
+  editingGroupId = null;
+
+  document.getElementById('groupName').value = '';
+
+  document.getElementById('saveGroupBtn').textContent =
+    'Cadastrar grupo';
+
+  document.getElementById('cancelGroupEditBtn').hidden = true;
+
+  document.getElementById('groupFormMsg').textContent =
+    'Cadastro de grupo cancelado.';
+});
 // AUTENTICAÇÃO REAL DOS ADMINISTRADORES
 
 let adminLoggedIn = false;
