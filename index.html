@@ -67,6 +67,62 @@
 <div id="seasonView"><div class="card" style="margin-bottom:16px"><div class="cardhead"><div><h2 id="seasonTitle">Campeonato 1</h2><div class="muted">10 torneios · 5 etapas · descarte dos 2 piores somente a partir de 3 torneios</div></div><span class="tag">Temporada selecionada</span></div><div class="pills"><span class="pill">Campeão: Vinicius</span><span class="pill">Campeão de pódios: Rafael</span><span class="pill">Fundo acumulado: R$ 200,00</span></div></div>
 <div class="grid season-grid"><div class="card"><div class="cardhead"><h2>Ranking de pontos</h2><span class="tag">Até 2 descartes</span></div><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">4º</th><th class="num">5º</th><th class="num">6º+</th><th class="num">Pontos válidos</th></tr></thead><tbody id="seasonPoints"></tbody></table></div></div>
 <div class="card"><div class="cardhead"><h2>Ranking de pódios</h2><span class="tag">Temporada</span></div><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">Total</th></tr></thead><tbody id="seasonPodiums"></tbody></table></div></div>
+<div class="card section-gap" id="tournamentAdminPanel" hidden>
+  <div class="cardhead">
+    <div>
+      <h2>Gerenciar torneios</h2>
+      <div class="muted">Cadastre os torneios de cada campeonato.</div>
+    </div>
+    <span class="tag">Administração</span>
+  </div>
+
+  <h3>Cadastrar torneio</h3>
+
+  <div class="formrow">
+    <select id="tournamentSeason">
+      <option value="">Selecione o campeonato</option>
+    </select>
+
+    <input type="datetime-local" id="tournamentDate">
+  </div>
+
+  <div class="formrow">
+    <input type="number" id="tournamentBuyIn"
+      min="0" step="0.01" placeholder="Valor da entrada (R$)">
+
+    <input type="number" id="tournamentRebuy"
+      min="0" step="0.01" placeholder="Valor do rebuy (R$)">
+  </div>
+
+  <button class="btn primary" id="saveTournamentBtn">
+    Cadastrar torneio
+  </button>
+
+  <p class="notice" id="tournamentFormMsg">
+    Selecione o campeonato e informe a data e o horário.
+  </p>
+
+  <div class="divider"></div>
+
+  <h3>Torneios cadastrados</h3>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Nº</th>
+          <th>Data e horário</th>
+          <th>Campeonato</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tournamentsTableBody">
+        <tr>
+          <td colspan="4" class="muted">Carregando torneios...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 <div class="card section-gap"><div class="cardhead"><div><h2>Consultar torneio</h2><div class="muted">Selecione um dos 10 torneios deste campeonato.</div></div><span class="tag">10 torneios</span></div><div class="tournaments" id="tournaments"></div><div class="result" id="result"><div class="cardhead"><h2 id="resultTitle">Torneio 1</h2><span class="tag">Resultado demonstrativo</span></div><div class="stats"><div class="stat"><small>Entradas</small><b>R$ 120</b></div><div class="stat"><small>Rebuys</small><b>1</b></div><div class="stat"><small>Premiação</small><b>R$ 120</b></div></div><div class="scroll"><table><thead><tr><th>Colocação</th><th>Jogador</th><th>Pontos</th><th>Prêmio</th></tr></thead><tbody><tr><td class="rank">1º</td><td class="player">Vinicius</td><td>10</td><td>R$ 84,00</td></tr><tr><td>2º</td><td>Rafael</td><td>7</td><td>R$ 36,00</td></tr><tr><td>3º</td><td>Eduardo</td><td>5</td><td>—</td></tr><tr><td>4º</td><td>Marcos</td><td>3</td><td>—</td></tr><tr><td>5º</td><td>Lucas</td><td>2</td><td>—</td></tr><tr><td>6º</td><td>André</td><td>1</td><td>—</td></tr></tbody></table></div><p class="notice">Dados fictícios para demonstração. O resultado real também terá eliminações e informações financeiras.</p></div></div></div>
 <div class="historic" id="historicView"><div class="card"><div class="cardhead"><div><h2>Melhor de Todos os Tempos</h2><div class="muted">Todos os jogadores que já participaram. Soma apenas os pontos válidos de cada temporada, após os dois descartes.</div></div><span class="tag">Ranking histórico</span></div><div class="stats"><div class="stat"><small>Temporadas concluídas</small><b>3</b></div><div class="stat"><small>Torneios disputados</small><b>30</b></div><div class="stat"><small>Jogadores participantes</small><b>8</b></div></div><div class="grid season-grid"><div class="card"><h2>Ranking de pontos histórico</h2><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">4º</th><th class="num">5º</th><th class="num">6º+</th><th class="num">Pontos válidos</th></tr></thead><tbody id="allPoints"></tbody></table></div></div><div class="card"><h2>Ranking de pódios histórico</h2><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">Total</th></tr></thead><tbody id="allPodiums"></tbody></table></div></div></div></div></div>
 <div class="historic" id="championsView"><div class="card"><div class="cardhead"><div><h2>Campeões de cada temporada</h2><div class="muted">Histórico dos vencedores dos dois rankings de cada campeonato.</div></div><span class="tag">Hall dos campeões</span></div><table><thead><tr><th>Temporada</th><th>Campeão — pontos</th><th>Campeão — pódios</th></tr></thead><tbody><tr><td>Campeonato 1</td><td>Vinicius</td><td>Rafael</td></tr><tr><td>Campeonato 2</td><td>Rafael</td><td>Eduardo</td></tr><tr><td>Campeonato 3</td><td>Eduardo</td><td>Vinicius</td></tr></tbody></table></div></div>
@@ -544,6 +600,172 @@ seasonsTableBody.onclick = e => {
 };
 
 resetSeasonForm();
+// GERENCIAMENTO DE TORNEIOS
+
+let tournamentSeasonsData = [];
+
+async function loadTournamentAdminData() {
+  const select = document.getElementById('tournamentSeason');
+  const tbody = document.getElementById('tournamentsTableBody');
+
+  const { data: seasons, error: seasonError } = await supabaseClient
+    .from('seasons')
+    .select('id, name, season_number, planned_tournaments')
+    .order('season_number', { ascending: true });
+
+  if (seasonError) {
+    document.getElementById('tournamentFormMsg').textContent =
+      'Erro ao carregar campeonatos: ' + seasonError.message;
+    return;
+  }
+
+  tournamentSeasonsData = seasons || [];
+
+  select.innerHTML =
+    '<option value="">Selecione o campeonato</option>';
+
+  tournamentSeasonsData.forEach(season => {
+    const option = document.createElement('option');
+    option.value = season.id;
+    option.textContent = season.name;
+    select.appendChild(option);
+  });
+
+  await loadTournaments();
+}
+
+async function loadTournaments() {
+  const tbody = document.getElementById('tournamentsTableBody');
+
+  const { data, error } = await supabaseClient
+    .from('tournaments')
+    .select('id, season_id, number, title, scheduled_at, status')
+    .order('scheduled_at', { ascending: true });
+
+  if (error) {
+    tbody.innerHTML =
+      '<tr><td colspan="4">Erro ao carregar torneios: ' +
+      escapePlayer(error.message) + '</td></tr>';
+    return;
+  }
+
+  if (!data || !data.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="4" class="muted">Nenhum torneio cadastrado.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(t => {
+    const season = tournamentSeasonsData.find(
+      s => s.id === t.season_id
+    );
+
+    const date = t.scheduled_at
+      ? new Date(t.scheduled_at).toLocaleString('pt-BR')
+      : '—';
+
+    const status = {
+      planned: 'Planejado',
+      live: 'Em andamento',
+      finished: 'Encerrado',
+      cancelled: 'Cancelado'
+    }[t.status] || t.status;
+
+    return `
+      <tr>
+        <td class="rank">${t.number}</td>
+        <td>${date}</td>
+        <td>${season ? escapePlayer(season.name) : '—'}</td>
+        <td>${status}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+document.getElementById('saveTournamentBtn').onclick =
+  async () => {
+    const seasonId =
+      document.getElementById('tournamentSeason').value;
+
+    const dateValue =
+      document.getElementById('tournamentDate').value;
+
+    const buyInValue =
+      document.getElementById('tournamentBuyIn').value;
+
+    const rebuyValue =
+      document.getElementById('tournamentRebuy').value;
+
+    const msg = document.getElementById('tournamentFormMsg');
+
+    if (!seasonId || !dateValue) {
+      msg.textContent =
+        'Selecione o campeonato e informe a data e o horário.';
+      return;
+    }
+
+    const season = tournamentSeasonsData.find(
+      s => s.id === seasonId
+    );
+
+    if (!season) {
+      msg.textContent = 'Campeonato não encontrado.';
+      return;
+    }
+
+    msg.textContent = 'Verificando torneios cadastrados...';
+
+    const { data: existing, error: countError } =
+      await supabaseClient
+        .from('tournaments')
+        .select('number')
+        .eq('season_id', seasonId);
+
+    if (countError) {
+      msg.textContent = 'Erro: ' + countError.message;
+      return;
+    }
+
+    if (existing.length >= season.planned_tournaments) {
+      msg.textContent =
+        'A quantidade de torneios previstos para este campeonato já foi atingida.';
+      return;
+    }
+
+    const nextNumber = existing.length
+      ? Math.max(...existing.map(t => Number(t.number))) + 1
+      : 1;
+
+    const values = {
+      season_id: seasonId,
+      number: nextNumber,
+      title: 'Torneio ' + nextNumber,
+      scheduled_at: new Date(dateValue).toISOString(),
+      status: 'planned',
+      buy_in: Number(buyInValue || 0),
+      rebuy_value: Number(rebuyValue || 0)
+    };
+
+    msg.textContent = 'Salvando torneio...';
+
+    const { error } = await supabaseClient
+      .from('tournaments')
+      .insert(values);
+
+    if (error) {
+      msg.textContent = 'Erro ao cadastrar: ' + error.message;
+      return;
+    }
+
+    msg.textContent =
+      'Torneio ' + nextNumber + ' cadastrado com sucesso!';
+
+    document.getElementById('tournamentDate').value = '';
+    document.getElementById('tournamentBuyIn').value = '';
+    document.getElementById('tournamentRebuy').value = '';
+
+    await loadTournaments();
+  };  
 // Relógio e blinds funcionais no protótipo. A sincronização entre dispositivos
 // e a autorização segura dependem do backend da versão conectada.
 const blindLevels=[[100,200],[200,400],[300,600],[400,800],[500,1000],[600,1200],[800,1600],[1000,2000],[1500,3000],[2000,4000],[3000,6000],[4000,8000],[5000,10000],[8000,16000],[10000,20000]];
@@ -572,6 +794,7 @@ function setAdmin(on) {
   adminLoggedIn = on;
   document.getElementById('playerAdminPanel').hidden = !on;
   document.getElementById('seasonAdminPanel').hidden = !on;
+  document.getElementById('tournamentAdminPanel').hidden = !on;
   renderPlayers();
   renderSeasons();
   document.getElementById('adminLiveControls').hidden = !on;
@@ -656,6 +879,7 @@ document.getElementById('logoutBtn').onclick = async () => {
 };
 loadPlayers();
 loadSeasons();
+loadTournamentAdminData();
 verifyAdminSession();
 renderClock();
 
