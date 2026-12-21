@@ -91,11 +91,10 @@
     inputmode="decimal" placeholder="Valor da entrada (R$)">
 
     <input type="text" id="tournamentRebuy"
-    inputmode="decimal" placeholder="Valor do rebuy (R$)">  
+      inputmode="decimal" placeholder="Valor do rebuy (R$)" disabled>
     <label style="display:flex;align-items:center;gap:8px">
-  <input type="checkbox" id="tournamentHasRebuy">
-  Permitir rebuy neste torneio
-</label>
+  <input type="checkbox" id="tournamentHasRebuy">Rebuy
+    </label>
   </div>
 
   <button class="btn primary" id="saveTournamentBtn">
@@ -112,17 +111,20 @@
   <div class="scroll">
     <table>
       <thead>
-        <tr>
-          <th>Nº</th>
-          <th>Data e horário</th>
-          <th>Campeonato</th>
-          <th>Status</th>
-          <th>Ação</th>
-        </tr>
+      <tr>
+        <th>Nº</th>
+        <th>Nome</th>
+        <th>Data e horário</th>
+        <th>Campeonato</th>
+        <th>Buy-in</th>
+        <th>Rebuy</th>
+        <th>Status</th>
+        <th>Ação</th>
+      </tr>
       </thead>
       <tbody id="tournamentsTableBody">
         <tr>
-          <td colspan="5" class="muted">Carregando torneios...</td>
+          <td colspan="8" class="muted">Carregando torneios...</td>
         </tr>
       </tbody>
     </table>
@@ -681,10 +683,13 @@ async function loadTournaments() {
     return `
       <tr>
         <td class="rank">${t.number}</td>
+        <td>${escapePlayer(t.title || '—')}</td>
         <td>${date}</td>
         <td>${season ? escapePlayer(season.name) : '—'}</td>
+        <td>${Number(t.buy_in || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</td>
+        <td>${t.has_rebuy ? Number(t.rebuy_value || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'}) : 'Não permitido'}</td>
         <td>${status}</td>
-<td>
+    <td>
   ${adminLoggedIn ? `
     <button class="btn" data-tournament-edit="${t.id}">
       Editar
@@ -725,8 +730,8 @@ document.getElementById('tournamentsTableBody').onclick = e => {
   document.getElementById('tournamentRebuy').value =
     tournament.rebuy_value ?? '';
 
-  document.getElementById('tournamentHasRebuy').checked =
-    tournament.has_rebuy;
+  document.getElementById('tournamentRebuy').disabled =
+      !tournament.has_rebuy; 
 
   document.getElementById('saveTournamentBtn').textContent =
     'Salvar alterações';
@@ -734,6 +739,20 @@ document.getElementById('tournamentsTableBody').onclick = e => {
   document.getElementById('tournamentFormMsg').textContent =
     'Editando Torneio ' + tournament.number;
 };  
+     const tournamentHasRebuyInput =
+      document.getElementById('tournamentHasRebuy');
+    
+    const tournamentRebuyInput =
+      document.getElementById('tournamentRebuy');
+    
+    tournamentHasRebuyInput.onchange = () => {
+      tournamentRebuyInput.disabled =
+        !tournamentHasRebuyInput.checked;
+    
+      if (!tournamentHasRebuyInput.checked) {
+        tournamentRebuyInput.value = '';
+      }
+    }; 
 function parseMoney(value) {
   let text = String(value || '').trim();
 
@@ -870,6 +889,7 @@ document.getElementById('saveTournamentBtn').textContent =
     document.getElementById('tournamentBuyIn').value = '';
     document.getElementById('tournamentRebuy').value = '';
     document.getElementById('tournamentHasRebuy').checked = false;
+    document.getElementById('tournamentRebuy').disabled = true;
 
     await loadTournaments();
   };  
