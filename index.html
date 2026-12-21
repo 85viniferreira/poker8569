@@ -117,11 +117,12 @@
           <th>Data e horário</th>
           <th>Campeonato</th>
           <th>Status</th>
+          <th>Ação</th>
         </tr>
       </thead>
       <tbody id="tournamentsTableBody">
         <tr>
-          <td colspan="4" class="muted">Carregando torneios...</td>
+          <td colspan="5" class="muted">Carregando torneios...</td>
         </tr>
       </tbody>
     </table>
@@ -607,6 +608,8 @@ resetSeasonForm();
 // GERENCIAMENTO DE TORNEIOS
 
 let tournamentSeasonsData = [];
+  let tournamentsData = [];
+let editingTournamentId = null;
 
 async function loadTournamentAdminData() {
   const select = document.getElementById('tournamentSeason');
@@ -643,7 +646,7 @@ async function loadTournaments() {
 
   const { data, error } = await supabaseClient
     .from('tournaments')
-    .select('id, season_id, number, title, scheduled_at, status')
+    .select('id, season_id, number, title, scheduled_at, status, buy_in, rebuy_value, has_rebuy')
     .order('scheduled_at', { ascending: true });
 
   if (error) {
@@ -652,10 +655,10 @@ async function loadTournaments() {
       escapePlayer(error.message) + '</td></tr>';
     return;
   }
-
+  tournamentsData = data || [];
   if (!data || !data.length) {
     tbody.innerHTML =
-      '<tr><td colspan="4" class="muted">Nenhum torneio cadastrado.</td></tr>';
+      '<tr><td colspan="5" class="muted">Nenhum torneio cadastrado.</td></tr>';
     return;
   }
 
@@ -681,10 +684,56 @@ async function loadTournaments() {
         <td>${date}</td>
         <td>${season ? escapePlayer(season.name) : '—'}</td>
         <td>${status}</td>
+<td>
+  ${adminLoggedIn ? `
+    <button class="btn" data-tournament-edit="${t.id}">
+      Editar
+    </button>
+  ` : '—'}
+</td>
       </tr>
     `;
   }).join('');
 }
+document.getElementById('tournamentsTableBody').onclick = e => {
+  const button = e.target.closest('[data-tournament-edit]');
+  if (!button || !adminLoggedIn) return;
+
+  const tournament = tournamentsData.find(
+    t => t.id === button.dataset.tournamentEdit
+  );
+
+  if (!tournament) return;
+
+  editingTournamentId = tournament.id;
+
+  document.getElementById('tournamentSeason').value =
+    tournament.season_id;
+
+  if (tournament.scheduled_at) {
+    const date = new Date(tournament.scheduled_at);
+    const localDate = new Date(
+      date.getTime() - date.getTimezoneOffset() * 60000
+    ).toISOString().slice(0, 16);
+
+    document.getElementById('tournamentDate').value = localDate;
+  }
+
+  document.getElementById('tournamentBuyIn').value =
+    tournament.buy_in ?? '';
+
+  document.getElementById('tournamentRebuy').value =
+    tournament.rebuy_value ?? '';
+
+  document.getElementById('tournamentHasRebuy').checked =
+    tournament.has_rebuy;
+
+  document.getElementById('saveTournamentBtn').textContent =
+    'Salvar alterações';
+
+  document.getElementById('tournamentFormMsg').textContent =
+    'Editando Torneio ' + tournament.number;
+};  
 function parseMoney(value) {
   let text = String(value || '').trim();
 
@@ -759,7 +808,8 @@ if (!Number.isFinite(buyInValue) ||
       return;
     }
 
-    if (existing.length >= season.planned_tournaments) {
+    if (!editingTournamentId &&
+    existing.length >= season.planned_tournaments) {
       msg.textContent =
         'A quantidade de torneios previstos para este campeonato já foi atingida.';
       return;
@@ -782,17 +832,39 @@ has_rebuy: hasRebuy
 
     msg.textContent = 'Salvando torneio...';
 
-    const { error } = await supabaseClient
-      .from('tournaments')
-      .insert(values);
+    let saveResult;
+
+if (editingTournamentId) {
+  saveResult = await supabaseClient
+    .from('tournaments')
+    .update({
+      scheduled_at: values.scheduled_at,
+      buy_in: values.buy_in,
+      rebuy_value: values.rebuy_value,
+      has_rebuy: values.has_rebuy
+    })
+    .eq('id', editingTournamentId);
+} else {
+  saveResult = await supabaseClient
+    .from('tournaments')
+    .insert(values);
+}
+
+const error = saveResult.error;
 
     if (error) {
       msg.textContent = 'Erro ao cadastrar: ' + error.message;
       return;
     }
 
-    msg.textContent =
-      'Torneio ' + nextNumber + ' cadastrado com sucesso!';
+    msg.textContent = editingTournamentId
+  ? 'Torneio atualizado com sucesso!'
+  : 'Torneio ' + nextNumber + ' cadastrado com sucesso!';
+
+editingTournamentId = null;
+
+document.getElementById('saveTournamentBtn').textContent =
+  'Cadastrar torneio';
 
     document.getElementById('tournamentDate').value = '';
     document.getElementById('tournamentBuyIn').value = '';
