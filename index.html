@@ -272,10 +272,26 @@ async function loadGroups() {
     currentGroupSlug = data[0].slug;
   }
 
- groupSelect.addEventListener('change', () => {
+groupSelect.addEventListener('change', async () => {
   const selected = groupSelect.options[groupSelect.selectedIndex];
+
   currentGroupId = selected.value;
   currentGroupSlug = selected.dataset.slug;
+
+  // Verifica novamente a permissão do administrador
+  const { data: { session } } =
+    await supabaseClient.auth.getSession();
+
+  if (session) {
+    const access = await checkAdminAccess(session.user.id);
+
+    setAdmin(access.authorized, access.global);
+
+    if (!access.authorized) {
+      document.getElementById('loginState').textContent =
+        'Você não tem permissão administrativa para este grupo.';
+    }
+  }
 
   loadPlayers();
   loadSeasons();
@@ -654,6 +670,7 @@ seasonsTableBody.onclick = e => {
 };
 
 resetSeasonForm();
+  
 // GERENCIAMENTO DE TORNEIOS
 
 let tournamentSeasonsData = [];
@@ -867,9 +884,10 @@ if (!Number.isFinite(buyInValue) ||
 
     const { data: existing, error: countError } =
       await supabaseClient
-        .from('tournaments')
-        .select('number')
-        .eq('season_id', seasonId);
+      .from('tournaments')
+      .select('number')
+      .eq('season_id', seasonId)
+      .eq('group_id', currentGroupId);
 
     if (countError) {
       msg.textContent = 'Erro: ' + countError.message;
@@ -963,23 +981,93 @@ document.getElementById('pauseClock').onclick=stopClock;
 document.getElementById('resetClock').onclick=()=>{if(confirm('Reiniciar o relógio? Ele voltará ao nível 1, com 10:00.')){stopClock();currentLevel=0;secondsLeft=600;inBreak=false;breakSeconds=1200;renderClock();}};
 document.getElementById('nextLevel').onclick=()=>{stopClock();advanceLevel();};
 document.getElementById('prevLevel').onclick=()=>{stopClock();if(inBreak){inBreak=false;currentLevel=3;secondsLeft=600;}else if(currentLevel>0){currentLevel--;secondsLeft=600;}renderClock();};
-// AUTENTICAÇÃO REAL DO ADMINISTRADOR
-let adminLoggedIn = false;
+// AUTENTICAÇÃO REAL DOS ADMINISTRADORES
 
-function setAdmin(on) {
+let adminLoggedIn = false;
+let isGlobalAdmin = false;
+
+async function checkAdminAccess(userId) {
+  // Primeiro, verifica se é administrador geral
+  const { data: globalAdmin, error: globalError } =
+    await supabaseClient
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+  if (globalError) {
+    return {
+      authorized: false,
+      global: false,
+      error: globalError.message
+    };
+  }
+
+  if (globalAdmin) {
+    return {
+      authorized: true,
+      global: true
+    };
+  }
+
+  // Se não for administrador geral,
+  // verifica se administra o grupo selecionado
+  if (!currentGroupId) {
+    return {
+      authorized: false,
+      global: false
+    };
+  }
+
+  const { data: groupAdmin, error: groupError } =
+    await supabaseClient
+      .from('group_admins')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('group_id', currentGroupId)
+      .maybeSingle();
+
+  if (groupError) {
+    return {
+      authorized: false,
+      global: false,
+      error: groupError.message
+    };
+  }
+
+  return {
+    authorized: !!groupAdmin,
+    global: false
+  };
+}
+
+function setAdmin(on, globalAdmin = false) {
   adminLoggedIn = on;
+  isGlobalAdmin = on && globalAdmin;
+
   document.getElementById('playerAdminPanel').hidden = !on;
   document.getElementById('seasonAdminPanel').hidden = !on;
   document.getElementById('tournamentAdminPanel').hidden = !on;
+
   renderPlayers();
   renderSeasons();
+
   document.getElementById('adminLiveControls').hidden = !on;
   document.getElementById('logoutBtn').hidden = !on;
   document.getElementById('loginBtn').hidden = on;
   document.getElementById('adminEmail').hidden = on;
   document.getElementById('adminPassword').hidden = on;
+
   document.getElementById('loginState').textContent =
-    on ? 'Administrador conectado' : '';
+    on
+      ? (isGlobalAdmin
+          ? 'Administrador geral conectado'
+          : 'Administrador do grupo conectado')
+      : '';
+
+  if (on) {
+    loadTournamentAdminData();
+  }
 }
 
 async function verifyAdminSession() {
@@ -991,20 +1079,20 @@ async function verifyAdminSession() {
     return;
   }
 
-  const { data: admin, error: adminError } =
-    await supabaseClient
-      .from('admin_users')
-      .select('user_id')
-      .eq('user_id', session.user.id)
-      .maybeSingle();
+  const access = await checkAdminAccess(session.user.id);
 
-  if (adminError || !admin) {
-    await supabaseClient.auth.signOut();
+  if (!access.authorized) {
     setAdmin(false);
+
+    document.getElementById('loginState').textContent =
+      access.error
+        ? 'Erro ao verificar permissões: ' + access.error
+        : 'Sem permissão administrativa para o grupo selecionado.';
+
     return;
   }
 
-  setAdmin(true);
+  setAdmin(true, access.global);
 }
 
 document.getElementById('loginBtn').onclick = async () => {
@@ -1029,20 +1117,20 @@ document.getElementById('loginBtn').onclick = async () => {
     return;
   }
 
-  const { data: admin, error: adminError } = await supabaseClient
-    .from('admin_users')
-    .select('user_id')
-    .eq('user_id', data.user.id)
-    .maybeSingle();
+  const access = await checkAdminAccess(data.user.id);
 
-  if (adminError || !admin) {
-    await supabaseClient.auth.signOut();
+  if (!access.authorized) {
     setAdmin(false);
-    msg.textContent = 'Este usuário não tem permissão de administrador.';
+
+    msg.textContent = access.error
+      ? 'Erro ao verificar permissões: ' + access.error
+      : 'Usuário autenticado, mas sem permissão para o grupo selecionado.';
+
     return;
   }
 
-  setAdmin(true);
+  setAdmin(true, access.global);
+
   msg.textContent = 'Acesso autorizado!';
   document.getElementById('adminEmail').value = '';
   document.getElementById('adminPassword').value = '';
@@ -1050,9 +1138,13 @@ document.getElementById('loginBtn').onclick = async () => {
 
 document.getElementById('logoutBtn').onclick = async () => {
   await supabaseClient.auth.signOut();
+
   setAdmin(false);
-  document.getElementById('loginMsg').textContent = 'Você saiu da administração.';
+
+  document.getElementById('loginMsg').textContent =
+    'Você saiu da administração.';
 };
+  
 async function startApp() {
   await loadGroups();
 
