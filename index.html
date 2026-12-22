@@ -444,6 +444,35 @@ function escapePlayer(value) {
     });
 
     const administrators = result.administrators || [];
+        const adminSelect = document.getElementById('adminAccountSelect');
+
+    adminSelect.innerHTML = `
+      <option value="">Selecione um administrador</option>
+      ${administrators.map(admin => `
+        <option value="${admin.user_id}">
+          ${escapePlayer(admin.email || '')}
+        </option>
+      `).join('')}
+    `;
+        const groupSelect = document.getElementById('adminGroupSelect');
+
+    const { data: allGroups, error: groupsError } = await supabaseClient
+      .from('poker_groups')
+      .select('id, name')
+      .order('name');
+
+    if (groupsError) {
+      throw groupsError;
+    }
+
+    groupSelect.innerHTML = `
+      <option value="">Selecione um grupo</option>
+      ${(allGroups || []).map(group => `
+        <option value="${group.id}">
+          ${escapePlayer(group.name)}
+        </option>
+      `).join('')}
+    `;
 
     if (administrators.length === 0) {
       tbody.innerHTML = `
