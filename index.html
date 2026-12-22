@@ -1248,7 +1248,32 @@ tbody.onclick = async (event) => {
 
 let adminLoggedIn = false;
 let isGlobalAdmin = false;
+async function callAdminFunction(payload) {
+  const { data: { session }, error: sessionError } =
+    await supabaseClient.auth.getSession();
 
+  if (sessionError || !session) {
+    throw new Error('Sessão administrativa não encontrada. Faça login novamente.');
+  }
+
+  const response = await fetch(ADMIN_FUNCTION_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${session.access_token}`,
+      'apikey': SUPABASE_PUBLISHABLE_KEY
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || result.error) {
+    throw new Error(result.error || 'Não foi possível executar a operação.');
+  }
+
+  return result;
+}
 async function checkAdminAccess(userId) {
   // Primeiro, verifica se é administrador geral
   const { data: globalAdmin, error: globalError } =
