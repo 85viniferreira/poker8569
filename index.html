@@ -20,14 +20,15 @@
     <option value="">Carregando grupos...</option>
     </select>
     <nav>
-    <button class="nav" data-page="live">Ao Vivo</button>
-    <button class="nav active" data-page="championships">Campeonatos</button>
-    <button class="nav" data-page="players">Jogadores</button>
-    <button class="nav" data-page="groups" id="groupsNavBtn" hidden>Grupos</button>
-    <button class="nav" data-page="duels">Confrontos 1x1</button>
-    <button class="nav" data-page="finance">Financeiro</button>
-    <button class="nav" data-page="rules">Regras</button>
-    <button class="nav" data-page="admin">Administração</button></nav>
+      <button class="nav" data-page="live">Ao Vivo</button>
+      <button class="nav active" data-page="championships">Campeonatos</button>
+      <button class="nav" data-page="players">Jogadores</button>
+      <button class="nav" data-page="groups" id="groupsNavBtn" hidden>Grupos</button>
+      <button class="nav" data-page="duels">Confrontos 1x1</button>
+      <button class="nav" data-page="finance">Financeiro</button>
+      <button class="nav" data-page="rules">Regras</button>
+      <button class="nav" data-page="admin">Administração</button>
+    </nav>
   </header>
   <main>
 <section class="page active" id="page-championships"><div class="eyebrow">Temporadas e histórico</div><h1>Campeonatos</h1><p class="sub">Classificação da temporada, resultados de cada torneio e desempenho histórico.</p>
@@ -198,8 +199,111 @@
 <div class="historic" id="historicView"><div class="card"><div class="cardhead"><div><h2>Melhor de Todos os Tempos</h2><div class="muted">Todos os jogadores que já participaram. Soma apenas os pontos válidos de cada temporada, após os dois descartes.</div></div><span class="tag">Ranking histórico</span></div><div class="stats"><div class="stat"><small>Temporadas concluídas</small><b>3</b></div><div class="stat"><small>Torneios disputados</small><b>30</b></div><div class="stat"><small>Jogadores participantes</small><b>8</b></div></div><div class="grid season-grid"><div class="card"><h2>Ranking de pontos histórico</h2><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">4º</th><th class="num">5º</th><th class="num">6º+</th><th class="num">Pontos válidos</th></tr></thead><tbody id="allPoints"></tbody></table></div></div><div class="card"><h2>Ranking de pódios histórico</h2><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">Total</th></tr></thead><tbody id="allPodiums"></tbody></table></div></div></div></div></div>
 <div class="historic" id="championsView"><div class="card"><div class="cardhead"><div><h2>Campeões de cada temporada</h2><div class="muted">Histórico dos vencedores dos dois rankings de cada campeonato.</div></div><span class="tag">Hall dos campeões</span></div><table><thead><tr><th>Temporada</th><th>Campeão — pontos</th><th>Campeão — pódios</th></tr></thead><tbody><tr><td>Campeonato 1</td><td>Vinicius</td><td>Rafael</td></tr><tr><td>Campeonato 2</td><td>Rafael</td><td>Eduardo</td></tr><tr><td>Campeonato 3</td><td>Eduardo</td><td>Vinicius</td></tr></tbody></table></div></div>
 </section>
-<section class="page" id="page-live"><div class="eyebrow">Painel da partida</div><div class="cardhead"><div><h1>Ao Vivo</h1><p class="sub">Painel público do torneio em andamento.</p></div><button class="btn" id="tvBtn">⛶ Modo TV</button></div><div class="live-layout"><div class="card live-main"><div class="level">NÍVEL ATUAL · NÍVEL 4</div><div class="muted">BLINDS</div><div class="blinds">400 / 800</div><div class="clock" id="clock">08:42</div><div class="muted">TEMPO RESTANTE</div><div class="live-next" id="liveNext">Próximo nível · 500 / 1.000 · Nível 5</div><div class="admin-live-controls" id="adminLiveControls" hidden><div class="control-title">CONTROLES DO ORGANIZADOR</div><div class="control-buttons"><button class="btn primary" id="startClock">▶ Iniciar</button><button class="btn" id="pauseClock">Ⅱ Pausar</button><button class="btn" id="resetClock">↺ Reiniciar</button></div><div class="control-buttons"><button class="btn" id="prevLevel">− Voltar nível</button><button class="btn" id="nextLevel">+ Avançar nível</button></div><p class="notice">Visível somente enquanto a sessão demonstrativa de administrador estiver ativa.</p></div><div class="live-data"><div class="stat"><small>Jogadores</small><b>5 de 6</b></div><div class="stat"><small>Fichas em jogo</small><b>60.000</b></div><div class="stat"><small>Entradas</small><b>R$ 120</b></div><div class="stat"><small>Rebuys</small><b>1</b></div><div class="stat"><small>Fundo campeonato</small><b>R$ 20</b></div><div class="stat"><small>Total em disputa</small><b>R$ 120</b></div></div><div class="card section-gap" style="text-align:left"><h3>Premiação do torneio</h3><div class="listrow"><span>1º lugar · 70%</span><b style="color:var(--gold)">R$ 84,00</b></div><div class="listrow"><span>2º lugar · 30%</span><b style="color:var(--gold)">R$ 36,00</b></div></div></div><aside class="card"><div class="cardhead"><h2>Mãos do Poker</h2><span class="tag">Maior → menor</span></div><div class="hands" id="hands"></div></aside></div><p class="notice">Painel demonstrativo. Relógio, blinds e valores serão sincronizados com a administração na versão conectada.</p></section>
-<section class="page" id="page-players">
+
+<section class="page" id="page-live">
+  <div class="eyebrow">Painel da partida</div>
+
+  <div class="cardhead">
+    <div>
+      <h1>Ao Vivo</h1>
+      <p class="sub" id="liveTournamentName">
+        Nenhum torneio em andamento.
+      </p>
+    </div>
+    <button class="btn" id="tvBtn">⛶ Modo TV</button>
+  </div>
+
+  <div class="live-layout">
+    <div class="card live-main">
+
+      <div class="level" id="liveLevel">
+        AGUARDANDO TORNEIO
+      </div>
+
+      <div class="muted">BLINDS</div>
+      <div class="blinds" id="liveBlinds">— / —</div>
+
+      <div class="clock" id="clock">00:00</div>
+      <div class="muted">TEMPO RESTANTE</div>
+
+      <div class="live-next" id="liveNext">
+        Aguardando início do torneio.
+      </div>
+
+      <div class="admin-live-controls" id="adminLiveControls" hidden>
+        <div class="control-title">CONTROLES DO ORGANIZADOR</div>
+
+        <div class="control-buttons">
+          <button class="btn primary" id="startClock">▶ Iniciar</button>
+          <button class="btn" id="pauseClock">Ⅱ Pausar</button>
+          <button class="btn" id="resetClock">↺ Reiniciar</button>
+        </div>
+
+        <div class="control-buttons">
+          <button class="btn" id="prevLevel">− Voltar nível</button>
+          <button class="btn" id="nextLevel">+ Avançar nível</button>
+        </div>
+
+        <p class="notice">
+          Controles disponíveis para o administrador.
+        </p>
+      </div>
+
+      <div class="live-data">
+        <div class="stat">
+          <small>Jogadores</small>
+          <b id="livePlayers">—</b>
+        </div>
+
+        <div class="stat">
+          <small>Fichas em jogo</small>
+          <b id="liveChips">—</b>
+        </div>
+
+        <div class="stat">
+          <small>Entradas</small>
+          <b id="liveEntries">—</b>
+        </div>
+
+        <div class="stat">
+          <small>Rebuys</small>
+          <b id="liveRebuys">—</b>
+        </div>
+
+        <div class="stat">
+          <small>Fundo campeonato</small>
+          <b id="liveFund">—</b>
+        </div>
+
+        <div class="stat">
+          <small>Total em disputa</small>
+          <b id="livePrize">—</b>
+        </div>
+      </div>
+
+      <div class="card section-gap" style="text-align:left">
+        <h3>Premiação do torneio</h3>
+        <div id="livePrizes">
+          <p class="muted">Aguardando torneio.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card">
+      <div class="cardhead">
+        <h2>Mãos do Poker</h2>
+        <span class="tag">Maior → menor</span>
+      </div>
+      <div class="hands" id="hands"></div>
+    </aside>
+  </div>
+
+  <p class="notice" id="liveStatusMessage">
+    O painel está aguardando o início de um torneio.
+  </p>
+</section>
+
+    <section class="page" id="page-players">
   <div class="eyebrow">Cadastro e desempenho</div>
   <h1>Jogadores</h1>
   <p class="sub">Cadastro, consulta e histórico dos participantes do Poker 8569.</p>
@@ -397,7 +501,142 @@ fillRows('allPoints',histPoints);
 fillRows('allPodiums',[...sample].map((r,i)=>{const a=[12,9,7,5,4,3,2,1][i],b=[8,10,5,6,4,3,3,2][i],c=[5,6,8,4,4,4,3,2][i];return [r[0],a,b,c,a+b+c]}).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||b[3]-a[3]),false);
 const tourneys=document.getElementById('tournaments');for(let n=1;n<=10;n++){let b=document.createElement('button');b.className='tourney';b.innerHTML=`<strong>TORNEIO ${n}</strong>`;b.onclick=()=>{document.querySelectorAll('.tourney').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('result').classList.add('show');document.getElementById('resultTitle').textContent=`Campeonato ${document.getElementById('season').value} — Torneio ${n}`};tourneys.appendChild(b)}
 const seasonView=document.getElementById('seasonView'),historic=document.getElementById('historicView'),champions=document.getElementById('championsView');function mode(m){seasonView.style.display=m==='season'?'block':'none';historic.classList.toggle('show',m==='all');champions.classList.toggle('show',m==='champ');['seasonBtn','allBtn','champBtn'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',['season','all','champ'][i]===m));document.getElementById('season').style.display=m==='season'?'block':'none'}document.getElementById('seasonBtn').onclick=()=>mode('season');document.getElementById('allBtn').onclick=()=>mode('all');document.getElementById('champBtn').onclick=()=>mode('champ');document.getElementById('season').onchange=e=>{document.getElementById('seasonTitle').textContent='Campeonato '+e.target.value;document.getElementById('result').classList.remove('show');document.querySelectorAll('.tourney').forEach(x=>x.classList.remove('active'))};
-document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+b.dataset.page).classList.add('active');document.body.classList.remove('tv-mode');window.scrollTo(0,0)});
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+
+  b.classList.add('active');
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+
+  document.getElementById('page-'+b.dataset.page).classList.add('active');
+
+  document.body.classList.remove('tv-mode');
+
+  window.scrollTo(0,0);
+
+  if (b.dataset.page === 'live') {
+    loadLiveTournament();
+  }
+});
+
+async function loadLiveTournament() {
+  const nameEl = document.getElementById('liveTournamentName');
+  const levelEl = document.getElementById('liveLevel');
+  const blindsEl = document.getElementById('liveBlinds');
+  const nextEl = document.getElementById('liveNext');
+  const statusEl = document.getElementById('liveStatusMessage');
+
+  const { data: tournament, error } = await supabaseClient
+    .from('tournaments')
+    .select('id, number, title, buy_in, rebuy_value, has_rebuy')
+    .eq('group_id', currentGroupId)
+    .eq('status', 'live')
+    .maybeSingle();
+
+  if (error) {
+    statusEl.textContent = 'Erro ao carregar torneio: ' + error.message;
+    console.error(error);
+    return;
+  }
+
+  if (!tournament) {
+    nameEl.textContent = 'Nenhum torneio em andamento.';
+    levelEl.textContent = 'AGUARDANDO TORNEIO';
+    blindsEl.textContent = '— / —';
+    document.getElementById('clock').textContent = '00:00';
+    nextEl.textContent = 'Aguardando início do torneio.';
+
+    document.getElementById('livePlayers').textContent = '—';
+    document.getElementById('liveChips').textContent = '—';
+    document.getElementById('liveEntries').textContent = '—';
+    document.getElementById('liveRebuys').textContent = '—';
+    document.getElementById('liveFund').textContent = '—';
+    document.getElementById('livePrize').textContent = '—';
+
+    document.getElementById('livePrizes').textContent =
+      'Aguardando torneio.';
+
+    statusEl.textContent =
+      'O painel está aguardando o início de um torneio.';
+    return;
+  }
+
+  nameEl.textContent =
+    'Campeonato em andamento · ' + tournament.title;
+
+  const { data: levels, error: levelsError } =
+    await supabaseClient
+      .from('blind_levels')
+      .select('level_number, small_blind, big_blind, duration_seconds, is_break')
+      .eq('tournament_id', tournament.id)
+      .order('level_number', { ascending: true });
+
+  if (levelsError) {
+    statusEl.textContent = 'Erro ao carregar blinds: ' + levelsError.message;
+    console.error(levelsError);
+    return;
+  }
+
+  if (levels && levels.length > 0) {
+    const current = levels[0];
+    const next = levels[1];
+
+    levelEl.textContent = current.is_break
+      ? 'INTERVALO'
+      : 'NÍVEL ATUAL · NÍVEL ' + current.level_number;
+
+    blindsEl.textContent = current.is_break
+      ? 'INTERVALO'
+      : Number(current.small_blind).toLocaleString('pt-BR') +
+        ' / ' +
+        Number(current.big_blind).toLocaleString('pt-BR');
+
+    nextEl.textContent = next
+      ? next.is_break
+        ? 'Próximo · Intervalo'
+        : 'Próximo nível · ' +
+          Number(next.small_blind).toLocaleString('pt-BR') +
+          ' / ' +
+          Number(next.big_blind).toLocaleString('pt-BR') +
+          ' · Nível ' + next.level_number
+      : 'Último nível cadastrado.';
+  } else {
+    levelEl.textContent = 'BLINDS NÃO CADASTRADOS';
+    blindsEl.textContent = '— / —';
+    nextEl.textContent = 'Nenhum nível encontrado.';
+  }
+
+  const { count, error: playersError } = await supabaseClient
+    .from('tournament_players')
+    .select('id', { count: 'exact', head: true })
+    .eq('tournament_id', tournament.id);
+
+  if (playersError) {
+    console.error(playersError);
+  }
+
+  const playerCount = count || 0;
+  const buyIn = Number(tournament.buy_in || 0);
+
+  document.getElementById('livePlayers').textContent = playerCount;
+  document.getElementById('liveEntries').textContent =
+    (playerCount * buyIn).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+
+  document.getElementById('liveChips').textContent = '—';
+  document.getElementById('liveRebuys').textContent = '—';
+  document.getElementById('liveFund').textContent = '—';
+  document.getElementById('livePrize').textContent = '—';
+
+  document.getElementById('livePrizes').textContent =
+    'Premiação será calculada na próxima etapa.';
+
+  statusEl.textContent =
+    'Dados do Torneio ' + tournament.number + ' carregados.';
+}
+  
 const handData=[[['A','♠'],['K','♠'],['Q','♠'],['J','♠'],['10','♠'],'Royal Flush'],[['9','♥'],['8','♥'],['7','♥'],['6','♥'],['5','♥'],'Straight Flush'],[['K','♠'],['K','♥'],['K','♦'],['K','♣'],['4','♠'],'Quadra'],[['Q','♠'],['Q','♥'],['Q','♦'],['8','♣'],['8','♦'],'Full House'],[['A','♦'],['J','♦'],['8','♦'],['5','♦'],['2','♦'],'Flush'],[['9','♠'],['8','♥'],['7','♦'],['6','♣'],['5','♠'],'Sequência'],[['7','♠'],['7','♥'],['7','♦'],['K','♣'],['2','♥'],'Trinca'],[['J','♠'],['J','♦'],['4','♣'],['4','♥'],['A','♠'],'Dois pares'],[['10','♠'],['10','♦'],['K','♥'],['7','♣'],['3','♠'],'Um par'],[['A','♠'],['J','♥'],['8','♦'],['5','♣'],['2','♠'],'Carta alta']];document.getElementById('hands').innerHTML=handData.map(h=>`<div class="hand"><div class="cards">${h.slice(0,5).map(c=>`<span class="playing-card ${['♥','♦'].includes(c[1])?'red':''}">${c[0]}${c[1]}</span>`).join('')}</div><span class="handname">${h[5]}</span></div>`).join('');
 document.getElementById('tvBtn').onclick=()=>{document.body.classList.toggle('tv-mode');document.getElementById('tvBtn').textContent=document.body.classList.contains('tv-mode')?'Sair do modo TV':'⛶ Modo TV'};document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('tv-mode');document.getElementById('tvBtn').textContent='⛶ Modo TV'}});
 // CADASTRO E CONSULTA DE JOGADORES
