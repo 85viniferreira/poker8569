@@ -577,34 +577,73 @@ async function loadLiveTournament() {
     return;
   }
 
+ 
+  const { data: clockData, error: clockError } = await supabaseClient
+    .from('live_clock')
+    .select('current_level, remaining_seconds, is_running')
+    .eq('tournament_id', tournament.id)
+    .maybeSingle();
+
+  if (clockError) {
+    statusEl.textContent =
+      'Erro ao carregar relógio: ' + clockError.message;
+    console.error(clockError);
+    return;
+  }
+
+  if (!clockData) {
+    statusEl.textContent =
+      'Relógio ainda não foi inicializado para este torneio.';
+    return;
+  }
+
   if (levels && levels.length > 0) {
-    const current = levels[0];
-    const next = levels[1];
+    const current = levels.find(
+      level => level.level_number === clockData.current_level
+    );
 
-    levelEl.textContent = current.is_break
-      ? 'INTERVALO'
-      : 'NÍVEL ATUAL · NÍVEL ' + current.level_number;
+    const next = levels.find(
+      level => level.level_number > clockData.current_level
+    );
 
-    blindsEl.textContent = current.is_break
-      ? 'INTERVALO'
-      : Number(current.small_blind).toLocaleString('pt-BR') +
-        ' / ' +
-        Number(current.big_blind).toLocaleString('pt-BR');
+    if (current) {
+      levelEl.textContent = current.is_break
+        ? 'INTERVALO'
+        : 'NÍVEL ATUAL · NÍVEL ' + current.level_number;
 
-    nextEl.textContent = next
-      ? next.is_break
-        ? 'Próximo · Intervalo'
-        : 'Próximo nível · ' +
-          Number(next.small_blind).toLocaleString('pt-BR') +
+      blindsEl.textContent = current.is_break
+        ? 'INTERVALO'
+        : Number(current.small_blind).toLocaleString('pt-BR') +
           ' / ' +
-          Number(next.big_blind).toLocaleString('pt-BR') +
-          ' · Nível ' + next.level_number
-      : 'Último nível cadastrado.';
+          Number(current.big_blind).toLocaleString('pt-BR');
+
+      const seconds = Number(clockData.remaining_seconds || 0);
+
+      document.getElementById('clock').textContent =
+        String(Math.floor(seconds / 60)).padStart(2, '0') +
+        ':' +
+        String(seconds % 60).padStart(2, '0');
+
+      nextEl.textContent = next
+        ? next.is_break
+          ? 'Próximo · Intervalo'
+          : 'Próximo nível · ' +
+            Number(next.small_blind).toLocaleString('pt-BR') +
+            ' / ' +
+            Number(next.big_blind).toLocaleString('pt-BR') +
+            ' · Nível ' + next.level_number
+        : 'Último nível cadastrado.';
+    } else {
+      levelEl.textContent = 'NÍVEL NÃO ENCONTRADO';
+      blindsEl.textContent = '— / —';
+      nextEl.textContent = 'Verifique os níveis cadastrados.';
+    }
   } else {
     levelEl.textContent = 'BLINDS NÃO CADASTRADOS';
     blindsEl.textContent = '— / —';
     nextEl.textContent = 'Nenhum nível encontrado.';
   }
+
 
   const { count, error: playersError } = await supabaseClient
     .from('tournament_players')
