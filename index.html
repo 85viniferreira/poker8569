@@ -583,10 +583,43 @@ document.getElementById('createAdminBtn').addEventListener('click', async () => 
   } catch (error) {
     msg.textContent = error.message;
 
+   } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('linkAdminGroupBtn').addEventListener('click', async () => {
+  const adminId = document.getElementById('adminAccountSelect').value;
+  const groupId = document.getElementById('adminGroupSelect').value;
+  const msg = document.getElementById('adminAccountsMsg');
+  const button = document.getElementById('linkAdminGroupBtn');
+
+  if (!adminId || !groupId) {
+    msg.textContent = 'Selecione um administrador e um grupo.';
+    return;
+  }
+
+  button.disabled = true;
+  msg.textContent = 'Vinculando administrador ao grupo...';
+
+  try {
+    await callAdminFunction({
+      action: 'link_group',
+      user_id: adminId,
+      group_id: groupId
+    });
+
+    msg.textContent = 'Administrador vinculado ao grupo com sucesso!';
+    await loadAdminAccountsTable();
+
+  } catch (error) {
+    msg.textContent = error.message;
+
   } finally {
     button.disabled = false;
   }
 });
+
 function resetPlayerForm() {
   editingPlayerId = null;
   document.getElementById('playerFirstName').value = '';
