@@ -1111,11 +1111,30 @@ async function loadRegistrationOptions() {
       'Erro ao carregar jogadores: ' + playerError.message;
     return;
   }
+  const selectedTournamentId = tournamentSelect.value;
+  let registeredPlayerIds = [];
 
+  if (selectedTournamentId) {
+    const { data: registrations, error: registrationError } =
+      await supabaseClient
+        .from('tournament_players')
+        .select('player_id')
+        .eq('tournament_id', selectedTournamentId);
+
+    if (registrationError) {
+      document.getElementById('registrationMsg').textContent =
+        'Erro ao consultar inscrições: ' + registrationError.message;
+      return;
+    }
+
+    registeredPlayerIds = (registrations || []).map(item => item.player_id);
+  }
   playerSelect.innerHTML =
     '<option value="">Selecione o jogador</option>';
 
-  (players || []).forEach(player => {
+    (players || []).filter(player =>
+    !registeredPlayerIds.includes(player.id)
+  ).forEach(player => {
     const option = document.createElement('option');
     option.value = player.id;
     option.textContent =
