@@ -1337,7 +1337,76 @@ document.getElementById('pauseClock').onclick=stopClock;
 document.getElementById('resetClock').onclick=()=>{if(confirm('Reiniciar o relógio? Ele voltará ao nível 1, com 10:00.')){stopClock();currentLevel=0;secondsLeft=600;inBreak=false;breakSeconds=1200;renderClock();}};
 document.getElementById('nextLevel').onclick=()=>{stopClock();advanceLevel();};
 document.getElementById('prevLevel').onclick=()=>{stopClock();if(inBreak){inBreak=false;currentLevel=3;secondsLeft=600;}else if(currentLevel>0){currentLevel--;secondsLeft=600;}renderClock();};
-async function loadGroupsAdminTable() {
+let editingGroupId = null;
+
+document.getElementById('saveGroupBtn').addEventListener('click', async () => {
+  const input = document.getElementById('groupName');
+  const msg = document.getElementById('groupFormMsg');
+  const button = document.getElementById('saveGroupBtn');
+
+  const name = input.value.trim();
+
+  if (!name) {
+    msg.textContent = 'Informe o nome do grupo.';
+    return;
+  }
+
+  if (!isGlobalAdmin) {
+    msg.textContent = 'Somente o administrador geral pode cadastrar grupos.';
+    return;
+  }
+
+  const slug = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  button.disabled = true;
+  msg.textContent = 'Salvando grupo...';
+
+  try {
+    let result;
+
+    if (editingGroupId) {
+      result = await supabaseClient
+        .from('poker_groups')
+        .update({ name, slug })
+        .eq('id', editingGroupId);
+    } else {
+      result = await supabaseClient
+        .from('poker_groups')
+        .insert({ name, slug });
+    }
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    msg.textContent = editingGroupId
+      ? 'Grupo atualizado com sucesso!'
+      : 'Grupo cadastrado com sucesso!';
+
+    editingGroupId = null;
+    input.value = '';
+
+    button.textContent = 'Cadastrar grupo';
+
+    document.getElementById('cancelGroupEditBtn').hidden = true;
+
+    await loadGroups();
+    await loadGroupsAdminTable();
+
+  } catch (error) {
+    msg.textContent = 'Erro ao salvar grupo: ' + error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
+  async function loadGroupsAdminTable() {
   const tbody = document.getElementById('groupsTableBody');
 
   const { data, error } = await supabaseClient
