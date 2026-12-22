@@ -1655,11 +1655,17 @@ async function loadTournaments() {
     </button>
   ` : ''}
 
-  ${t.status === 'live' ? `
-    <button class="btn primary" data-tournament-finish="${t.id}">
-      ■ Encerrar
-    </button>
-  ` : ''}
+ ${t.status === 'live' ? `
+  <button class="btn primary" data-tournament-finish="${t.id}">
+    ■ Encerrar
+  </button>
+` : ''}
+
+${t.status === 'finished' || t.status === 'live' ? `
+  <button class="btn" data-tournament-reset="${t.id}">
+    ↺ Reiniciar
+  </button>
+` : ''}
 ` : '—'}
         </td>
       </tr>
@@ -1713,11 +1719,55 @@ async function loadTournaments() {
 
   await loadTournaments();
 }
+  
+async function resetTournament(tournamentId) {
+  if (!adminLoggedIn) {
+    alert('Apenas administradores podem reiniciar torneios.');
+    return;
+  }
 
+  const { data, error } = await supabaseClient
+    .from('tournaments')
+    .update({ status: 'planned' })
+    .eq('id', tournamentId)
+    .eq('group_id', currentGroupId)
+    .in('status', ['live', 'finished'])
+    .select('id');
+
+  if (error) {
+    alert('Erro ao reiniciar o torneio.');
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    alert('Não foi possível reiniciar. Verifique o status do torneio.');
+    return;
+  }
+
+  alert('Torneio devolvido para PLANEJADO com sucesso!');
+
+  await loadTournaments();
+}
+  
 document.getElementById('tournamentsTableBody').onclick = e => {
   const button = e.target.closest('[data-tournament-edit]');
   const startButton = e.target.closest('[data-tournament-start]');
+  const resetButton = e.target.closest('[data-tournament-reset]');
 
+  if (resetButton) {
+  const tournamentId = resetButton.dataset.tournamentReset;
+
+  const confirmed = confirm(
+    'Deseja reiniciar este torneio e devolvê-lo para PLANEJADO?'
+  );
+
+  if (!confirmed) return;
+
+  resetTournament(tournamentId);
+  return;
+}
+  
 if (startButton) {
   const tournamentId = startButton.dataset.tournamentStart;
 
