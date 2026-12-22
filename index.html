@@ -1062,6 +1062,7 @@ seasonsTableBody.onclick = e => {
 
 resetSeasonForm();
 
+
 // INSCRIÇÃO DE JOGADORES NOS TORNEIOS
 
 async function loadRegistrationOptions() {
@@ -1111,6 +1112,7 @@ async function loadRegistrationOptions() {
       'Erro ao carregar jogadores: ' + playerError.message;
     return;
   }
+
   const selectedTournamentId = tournamentSelect.value;
   let registeredPlayerIds = [];
 
@@ -1127,23 +1129,26 @@ async function loadRegistrationOptions() {
       return;
     }
 
-    registeredPlayerIds = (registrations || []).map(item => item.player_id);
+    registeredPlayerIds = (registrations || []).map(
+      item => item.player_id
+    );
   }
+
   playerSelect.innerHTML =
     '<option value="">Selecione o jogador</option>';
 
-    (players || []).filter(player =>
-    !registeredPlayerIds.includes(player.id)
-  ).forEach(player => {
-    const option = document.createElement('option');
-    option.value = player.id;
-    option.textContent =
-      player.nickname + ' (' +
-      player.name + ' ' +
-      (player.surname || '') + ')';
+  (players || [])
+    .filter(player => !registeredPlayerIds.includes(player.id))
+    .forEach(player => {
+      const option = document.createElement('option');
+      option.value = player.id;
+      option.textContent =
+        player.nickname + ' (' +
+        player.name + ' ' +
+        (player.surname || '') + ')';
 
-    playerSelect.appendChild(option);
-  });
+      playerSelect.appendChild(option);
+    });
 }
 
 async function loadTournamentPlayers() {
@@ -1219,13 +1224,16 @@ async function loadTournamentPlayers() {
     tbody.appendChild(tr);
   });
 }
-  
-  document.getElementById('registrationTournament').addEventListener(
+
+document.getElementById('registrationTournament').addEventListener(
   'change',
-  loadTournamentPlayers
+  async () => {
+    await loadRegistrationOptions();
+    await loadTournamentPlayers();
+  }
 );
-  
-  document.getElementById('registerPlayerBtn').addEventListener(
+
+document.getElementById('registerPlayerBtn').addEventListener(
   'click',
   async () => {
     const tournamentId =
@@ -1266,13 +1274,14 @@ async function loadTournamentPlayers() {
 
     msg.textContent = 'Jogador inscrito com sucesso!';
 
-    await loadTournamentPlayers();
-
     document.getElementById('registrationPlayer').value = '';
+
+    await loadRegistrationOptions();
+    await loadTournamentPlayers();
   }
 );
 
-  document.getElementById('tournamentPlayersTableBody').addEventListener(
+document.getElementById('tournamentPlayersTableBody').addEventListener(
   'click',
   async event => {
     const button = event.target.closest('[data-registration-delete]');
@@ -1300,14 +1309,16 @@ async function loadTournamentPlayers() {
 
     msg.textContent = 'Inscrição removida com sucesso!';
 
+    await loadRegistrationOptions();
     await loadTournamentPlayers();
   }
 );
-  
-// GERENCIAMENTO DE TORNEIOS
+
+
+ // GERENCIAMENTO DE TORNEIOS
 
 let tournamentSeasonsData = [];
-  let tournamentsData = [];
+let tournamentsData = [];
 let editingTournamentId = null;
 
 async function loadTournamentAdminData() {
@@ -1338,8 +1349,8 @@ async function loadTournamentAdminData() {
     select.appendChild(option);
   });
 
-    await loadTournaments();
-    await loadRegistrationOptions();
+  await loadTournaments();
+  await loadRegistrationOptions();
 }
 
 async function loadTournaments() {
@@ -1357,7 +1368,9 @@ async function loadTournaments() {
       escapePlayer(error.message) + '</td></tr>';
     return;
   }
+
   tournamentsData = data || [];
+
   if (!data || !data.length) {
     tbody.innerHTML =
       '<tr><td colspan="8" class="muted">Nenhum torneio cadastrado.</td></tr>';
@@ -1389,19 +1402,21 @@ async function loadTournaments() {
         <td>${Number(t.buy_in || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</td>
         <td>${t.has_rebuy ? Number(t.rebuy_value || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'}) : 'Não permitido'}</td>
         <td>${status}</td>
-    <td>
-  ${adminLoggedIn ? `
-    <button class="btn" data-tournament-edit="${t.id}">
-      Editar
-    </button>
-  ` : '—'}
-</td>
+        <td>
+          ${adminLoggedIn ? `
+            <button class="btn" data-tournament-edit="${t.id}">
+              Editar
+            </button>
+          ` : '—'}
+        </td>
       </tr>
     `;
   }).join('');
 }
+
 document.getElementById('tournamentsTableBody').onclick = e => {
   const button = e.target.closest('[data-tournament-edit]');
+
   if (!button || !adminLoggedIn) return;
 
   const tournament = tournamentsData.find(
@@ -1417,6 +1432,7 @@ document.getElementById('tournamentsTableBody').onclick = e => {
 
   if (tournament.scheduled_at) {
     const date = new Date(tournament.scheduled_at);
+
     const localDate = new Date(
       date.getTime() - date.getTimezoneOffset() * 60000
     ).toISOString().slice(0, 16);
@@ -1434,28 +1450,30 @@ document.getElementById('tournamentsTableBody').onclick = e => {
     tournament.has_rebuy;
 
   document.getElementById('tournamentRebuy').disabled =
-      !tournament.has_rebuy; 
+    !tournament.has_rebuy;
 
   document.getElementById('saveTournamentBtn').textContent =
     'Salvar alterações';
 
   document.getElementById('tournamentFormMsg').textContent =
     'Editando Torneio ' + tournament.number;
-};  
-     const tournamentHasRebuyInput =
-      document.getElementById('tournamentHasRebuy');
-    
-    const tournamentRebuyInput =
-      document.getElementById('tournamentRebuy');
-    
-    tournamentHasRebuyInput.onchange = () => {
-      tournamentRebuyInput.disabled =
-        !tournamentHasRebuyInput.checked;
-    
-      if (!tournamentHasRebuyInput.checked) {
-        tournamentRebuyInput.value = '';
-      }
-    }; 
+};
+
+const tournamentHasRebuyInput =
+  document.getElementById('tournamentHasRebuy');
+
+const tournamentRebuyInput =
+  document.getElementById('tournamentRebuy');
+
+tournamentHasRebuyInput.onchange = () => {
+  tournamentRebuyInput.disabled =
+    !tournamentHasRebuyInput.checked;
+
+  if (!tournamentHasRebuyInput.checked) {
+    tournamentRebuyInput.value = '';
+  }
+};
+
 function parseMoney(value) {
   let text = String(value || '').trim();
 
@@ -1475,6 +1493,7 @@ function parseMoney(value) {
     ? number
     : NaN;
 }
+
 document.getElementById('saveTournamentBtn').onclick =
   async () => {
     const seasonId =
@@ -1485,22 +1504,25 @@ document.getElementById('saveTournamentBtn').onclick =
 
     const buyInValue = parseMoney(
       document.getElementById('tournamentBuyIn').value
-  );
+    );
 
     const rebuyValue = parseMoney(
       document.getElementById('tournamentRebuy').value
-  );
+    );
 
     const msg = document.getElementById('tournamentFormMsg');
-    const hasRebuy =
-  document.getElementById('tournamentHasRebuy').checked;
 
-if (!Number.isFinite(buyInValue) ||
-    (hasRebuy && !Number.isFinite(rebuyValue))) {
-  msg.textContent =
-    'Confira os valores informados. Use, por exemplo, 20 ou 20,00.';
-  return;
-}
+    const hasRebuy =
+      document.getElementById('tournamentHasRebuy').checked;
+
+    if (
+      !Number.isFinite(buyInValue) ||
+      (hasRebuy && !Number.isFinite(rebuyValue))
+    ) {
+      msg.textContent =
+        'Confira os valores informados. Use, por exemplo, 20 ou 20,00.';
+      return;
+    }
 
     if (!seasonId || !dateValue) {
       msg.textContent =
@@ -1510,7 +1532,6 @@ if (!Number.isFinite(buyInValue) ||
 
     const season = tournamentSeasonsData.find(
       s => s.id === seasonId
-      
     );
 
     if (!season) {
@@ -1522,18 +1543,20 @@ if (!Number.isFinite(buyInValue) ||
 
     const { data: existing, error: countError } =
       await supabaseClient
-      .from('tournaments')
-      .select('number')
-      .eq('season_id', seasonId)
-      .eq('group_id', currentGroupId);
+        .from('tournaments')
+        .select('number')
+        .eq('season_id', seasonId)
+        .eq('group_id', currentGroupId);
 
     if (countError) {
       msg.textContent = 'Erro: ' + countError.message;
       return;
     }
 
-    if (!editingTournamentId &&
-    existing.length >= season.planned_tournaments) {
+    if (
+      !editingTournamentId &&
+      existing.length >= season.planned_tournaments
+    ) {
       msg.textContent =
         'A quantidade de torneios previstos para este campeonato já foi atingida.';
       return;
@@ -1549,34 +1572,34 @@ if (!Number.isFinite(buyInValue) ||
       title: 'Torneio ' + nextNumber,
       scheduled_at: new Date(dateValue).toISOString(),
       status: 'planned',
-buy_in: buyInValue,
-rebuy_value: hasRebuy ? rebuyValue : 0,
-has_rebuy: hasRebuy
+      buy_in: buyInValue,
+      rebuy_value: hasRebuy ? rebuyValue : 0,
+      has_rebuy: hasRebuy
     };
 
     msg.textContent = 'Salvando torneio...';
 
     let saveResult;
 
-if (editingTournamentId) {
-  saveResult = await supabaseClient
-    .from('tournaments')
-    .update({
-      season_id: values.season_id,
-      scheduled_at: values.scheduled_at,
-      buy_in: values.buy_in,
-      rebuy_value: values.rebuy_value,
-      has_rebuy: values.has_rebuy
-    })
-    .eq('id', editingTournamentId)
-    .eq('group_id', currentGroupId);
-} else {
-  saveResult = await supabaseClient
-    .from('tournaments')
-    .insert({ ...values, group_id: currentGroupId });
-}
+    if (editingTournamentId) {
+      saveResult = await supabaseClient
+        .from('tournaments')
+        .update({
+          season_id: values.season_id,
+          scheduled_at: values.scheduled_at,
+          buy_in: values.buy_in,
+          rebuy_value: values.rebuy_value,
+          has_rebuy: values.has_rebuy
+        })
+        .eq('id', editingTournamentId)
+        .eq('group_id', currentGroupId);
+    } else {
+      saveResult = await supabaseClient
+        .from('tournaments')
+        .insert({ ...values, group_id: currentGroupId });
+    }
 
-const error = saveResult.error;
+    const error = saveResult.error;
 
     if (error) {
       msg.textContent = 'Erro ao cadastrar: ' + error.message;
@@ -1584,13 +1607,13 @@ const error = saveResult.error;
     }
 
     msg.textContent = editingTournamentId
-  ? 'Torneio atualizado com sucesso!'
-  : 'Torneio ' + nextNumber + ' cadastrado com sucesso!';
+      ? 'Torneio atualizado com sucesso!'
+      : 'Torneio ' + nextNumber + ' cadastrado com sucesso!';
 
-editingTournamentId = null;
+    editingTournamentId = null;
 
-document.getElementById('saveTournamentBtn').textContent =
-  'Cadastrar torneio';
+    document.getElementById('saveTournamentBtn').textContent =
+      'Cadastrar torneio';
 
     document.getElementById('tournamentDate').value = '';
     document.getElementById('tournamentBuyIn').value = '';
@@ -1599,7 +1622,8 @@ document.getElementById('saveTournamentBtn').textContent =
     document.getElementById('tournamentRebuy').disabled = true;
 
     await loadTournaments();
-  };  
+  };
+
 // Relógio e blinds funcionais no protótipo. A sincronização entre dispositivos
 // e a autorização segura dependem do backend da versão conectada.
 const blindLevels=[[100,200],[200,400],[300,600],[400,800],[500,1000],[600,1200],[800,1600],[1000,2000],[1500,3000],[2000,4000],[3000,6000],[4000,8000],[5000,10000],[8000,16000],[10000,20000]];
