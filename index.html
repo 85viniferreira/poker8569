@@ -334,7 +334,10 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DqXqfftw8yMfO-5UfalpTA_fsHSakUX
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
-);  
+);
+
+const ADMIN_FUNCTION_URL =
+  'https://xfyhdpmmwlqhkvtgtstp.supabase.co/functions/v1/rapid-function';
 const names=['Vinicius','Rafael','Eduardo','Marcos','Lucas','André','Pedro','Bruno'];
 const sample=[['Vinicius',2,3,2,1,1,1,68],['Rafael',3,2,1,1,1,1,61],['Eduardo',2,1,2,2,1,1,54],['Marcos',1,2,1,2,2,1,43],['Lucas',1,1,2,1,2,2,38],['André',1,1,0,2,2,3,31],['Pedro',0,1,1,1,2,4,24],['Bruno',0,0,1,1,1,6,12]];
 function fillRows(id,rows,showPoints=true){document.getElementById(id).innerHTML=rows.map((r,i)=>`<tr><td class="${i===0?'rank':''}">${i+1}º</td><td class="player">${r[0]}</td>${r.slice(1).map(v=>`<td class="num">${v}</td>`).join('')}</tr>`).join('')}
@@ -1305,6 +1308,7 @@ function setAdmin(on, globalAdmin = false) {
   adminLoggedIn = on;
   isGlobalAdmin = on && globalAdmin;
   document.getElementById('groupAdminPanel').hidden = !isGlobalAdmin;
+  document.getElementById('adminAccountsPanel').hidden = !isGlobalAdmin;
   document.getElementById('groupsNavBtn').hidden = !isGlobalAdmin;
   if (isGlobalAdmin) {
   loadGroupsAdminTable();
