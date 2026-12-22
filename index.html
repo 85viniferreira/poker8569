@@ -620,6 +620,42 @@ document.getElementById('linkAdminGroupBtn').addEventListener('click', async () 
   }
 });
 
+document.getElementById('unlinkAdminGroupBtn').addEventListener('click', async () => {
+  const adminId = document.getElementById('adminAccountSelect').value;
+  const groupId = document.getElementById('adminGroupSelect').value;
+  const msg = document.getElementById('adminAccountsMsg');
+  const button = document.getElementById('unlinkAdminGroupBtn');
+
+  if (!adminId || !groupId) {
+    msg.textContent = 'Selecione um administrador e um grupo.';
+    return;
+  }
+
+  if (!confirm('Deseja realmente desvincular este administrador do grupo?')) {
+    return;
+  }
+
+  button.disabled = true;
+  msg.textContent = 'Desvinculando administrador...';
+
+  try {
+    await callAdminFunction({
+      action: 'unlink_group',
+      user_id: adminId,
+      group_id: groupId
+    });
+
+    msg.textContent = 'Administrador desvinculado do grupo com sucesso!';
+    await loadAdminAccountsTable();
+
+  } catch (error) {
+    msg.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function resetPlayerForm() {
   editingPlayerId = null;
   document.getElementById('playerFirstName').value = '';
