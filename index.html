@@ -420,6 +420,92 @@ function escapePlayer(value) {
     '"':'&quot;', "'":'&#39;'
   })[c]);
 }
+  async function loadAdminAccountsTable() {
+  const tbody = document.getElementById('adminAccountsTableBody');
+  const msg = document.getElementById('adminAccountsMsg');
+
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="3" class="muted">Carregando administradores...</td>
+    </tr>
+  `;
+
+  try {
+    const result = await callAdminFunction({
+      action: 'list'
+    });
+
+    const administrators = result.administrators || [];
+
+    if (administrators.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="3" class="muted">
+            Nenhum administrador cadastrado.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    const groupIds = [
+      ...new Set(
+        administrators.flatMap(admin => admin.group_ids || [])
+      )
+    ];
+
+    let groups = [];
+
+    if (groupIds.length > 0) {
+      const { data, error } = await supabaseClient
+        .from('poker_groups')
+        .select('id, name')
+        .in('id', groupIds);
+
+      if (error) {
+        throw error;
+      }
+
+      groups = data || [];
+    }
+
+    const groupNames = {};
+
+    groups.forEach(group => {
+      groupNames[group.id] = group.name;
+    });
+
+    tbody.innerHTML = administrators.map(admin => {
+      const names = (admin.group_ids || [])
+        .map(id => groupNames[id])
+        .filter(Boolean);
+
+      return `
+        <tr>
+          <td>${escapePlayer(admin.email || '')}</td>
+          <td>${names.length
+            ? names.map(name => escapePlayer(name)).join(', ')
+            : 'Nenhum grupo vinculado'
+          }</td>
+          <td>Gerenciamento em preparação</td>
+        </tr>
+      `;
+    }).join('');
+
+    msg.textContent = 'Administradores carregados com sucesso.';
+
+  } catch (error) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3" class="muted">
+          Erro ao carregar administradores.
+        </td>
+      </tr>
+    `;
+
+    msg.textContent = error.message;
+  }
+}
 
 function resetPlayerForm() {
   editingPlayerId = null;
