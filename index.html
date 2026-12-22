@@ -1192,7 +1192,11 @@ async function loadTournamentPlayers() {
       <td>${player.name} ${player.surname || ''}</td>
       <td>${player.nickname || '-'}</td>
       <td>Inscrito</td>
-      <td>-</td>
+      <td>
+        <button type="button" data-registration-delete="${registration.id}">
+          Remover
+        </button>
+      </td>
     `;
 
     tbody.appendChild(tr);
@@ -1248,6 +1252,38 @@ async function loadTournamentPlayers() {
     await loadTournamentPlayers();
 
     document.getElementById('registrationPlayer').value = '';
+  }
+);
+
+  document.getElementById('tournamentPlayersTableBody').addEventListener(
+  'click',
+  async event => {
+    const button = event.target.closest('[data-registration-delete]');
+
+    if (!button) return;
+
+    const registrationId = button.dataset.registrationDelete;
+
+    if (!confirm('Deseja realmente remover a inscrição deste jogador?')) {
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from('tournament_players')
+      .delete()
+      .eq('id', registrationId)
+      .eq('group_id', currentGroupId);
+
+    const msg = document.getElementById('registrationMsg');
+
+    if (error) {
+      msg.textContent = 'Erro ao remover inscrição: ' + error.message;
+      return;
+    }
+
+    msg.textContent = 'Inscrição removida com sucesso!';
+
+    await loadTournamentPlayers();
   }
 );
   
