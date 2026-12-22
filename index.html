@@ -1071,6 +1071,7 @@ async function loadRegistrationOptions() {
 
   const playerSelect =
     document.getElementById('registrationPlayer');
+  const previousTournamentId = tournamentSelect.value;
 
   const { data: tournaments, error: tournamentError } =
     await supabaseClient
@@ -1098,6 +1099,7 @@ async function loadRegistrationOptions() {
 
     tournamentSelect.appendChild(option);
   });
+    tournamentSelect.value = previousTournamentId;
 
   const { data: players, error: playerError } =
     await supabaseClient
