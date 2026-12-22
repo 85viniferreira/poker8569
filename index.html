@@ -273,6 +273,52 @@
       </table>
     </div>
   </div>
+    <div class="card section-gap" id="adminAccountsPanel" hidden>
+    <h2>Gerenciar administradores</h2>
+
+    <h3>Cadastrar administrador</h3>
+
+    <div class="formrow">
+      <input
+        type="email"
+        id="newAdminEmail"
+        placeholder="E-mail do administrador">
+
+      <input
+        type="password"
+        id="newAdminPassword"
+        placeholder="Senha inicial (mínimo 8 caracteres)">
+
+      <button class="btn primary" id="createAdminBtn">
+        Criar administrador
+      </button>
+    </div>
+
+    <p class="notice" id="adminAccountsMsg">
+      Cadastre e gerencie as contas dos administradores dos grupos.
+    </p>
+
+    <h3>Administradores cadastrados</h3>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>E-mail</th>
+            <th>Grupos vinculados</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="adminAccountsTableBody">
+          <tr>
+            <td colspan="3" class="muted">
+              Carregando administradores...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>    
 <section class="page" id="page-duels"><div class="eyebrow">Histórico de eliminações</div><h1>Confrontos 1x1</h1><p class="sub">Compare dois jogadores e veja quem eliminou quem e em qual colocação o eliminado terminou.</p><div class="toolbar"><select class="select"><option>Vinicius</option><option>Rafael</option><option>Eduardo</option></select><span class="muted">contra</span><select class="select"><option>Rafael</option><option>Vinicius</option><option>Marcos</option></select><button class="btn primary">Consultar confronto</button></div><div class="card"><h2>Histórico do confronto</h2><table><thead><tr><th>Campeonato</th><th>Torneio</th><th>Eliminou</th><th>Foi eliminado</th><th>Colocação final</th></tr></thead><tbody><tr><td>Campeonato 1</td><td>Torneio 2</td><td>Vinicius</td><td>Rafael</td><td>3º</td></tr><tr><td>Campeonato 2</td><td>Torneio 4</td><td>Rafael</td><td>Vinicius</td><td>2º</td></tr><tr><td>Campeonato 3</td><td>Torneio 1</td><td>Vinicius</td><td>Rafael</td><td>5º</td></tr></tbody></table><p class="notice">Também será possível filtrar por temporada ou consultar o histórico total.</p></div></section>
 <section class="page" id="page-finance"><div class="eyebrow">Entradas e premiações</div><h1>Financeiro</h1><p class="sub">Consulta pública dos valores arrecadados, premiações e fundo acumulado.</p><div class="toolbar"><select class="select"><option>Todos os campeonatos</option><option>Campeonato 1</option><option>Campeonato 2</option></select><select class="select"><option>Todos os torneios</option><option>Torneio 1</option><option>Torneio 2</option></select></div><div class="stats"><div class="stat"><small>Entradas arrecadadas</small><b>R$ 1.200</b></div><div class="stat"><small>Rebuys</small><b>R$ 160</b></div><div class="stat"><small>Fundo acumulado</small><b>R$ 200</b></div></div><div class="card"><h2>Movimentação por torneio</h2><table><thead><tr><th>Campeonato</th><th>Torneio</th><th>Entradas</th><th>Rebuys</th><th>Fundo</th><th>Premiação</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>R$ 120</td><td>R$ 20</td><td>R$ 20</td><td>R$ 120</td></tr><tr><td>1</td><td>2</td><td>R$ 120</td><td>R$ 0</td><td>R$ 20</td><td>R$ 100</td></tr><tr><td>1</td><td>3</td><td>R$ 120</td><td>R$ 20</td><td>R$ 20</td><td>R$ 120</td></tr></tbody></table></div></section>
@@ -494,9 +540,10 @@ document.getElementById('savePlayerBtn').onclick = async () => {
 
   if (editingPlayerId) {
     result = await supabaseClient
-      .from('players')
-      .update(values)
-      .eq('id', editingPlayerId);
+    .from('players')
+    .update(values)
+    .eq('id', editingPlayerId)
+    .eq('group_id', currentGroupId);
   } else {
     result = await supabaseClient
       .from('players')
@@ -553,8 +600,9 @@ playersTableBody.onclick = async e => {
     const { error } = await supabaseClient
       .from('players')
       .update({ active: !player.active })
-      .eq('id', id);
-
+      .eq('id', id)
+      .eq('group_id', currentGroupId);
+    
     if (error) {
       document.getElementById('playersListMsg').textContent =
         'Erro ao atualizar: ' + error.message;
@@ -680,7 +728,8 @@ document.getElementById('saveSeasonBtn').onclick = async () => {
     result = await supabaseClient
       .from('seasons')
       .update(values)
-      .eq('id', editingSeasonId);
+      .eq('id', editingSeasonId)
+      .eq('group_id', currentGroupId);
   } else {
     result = await supabaseClient
       .from('seasons')
@@ -939,6 +988,7 @@ if (!Number.isFinite(buyInValue) ||
 
     const season = tournamentSeasonsData.find(
       s => s.id === seasonId
+      
     );
 
     if (!season) {
