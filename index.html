@@ -506,7 +506,50 @@ function escapePlayer(value) {
     msg.textContent = error.message;
   }
 }
+document.getElementById('createAdminBtn').addEventListener('click', async () => {
+  const emailInput = document.getElementById('newAdminEmail');
+  const passwordInput = document.getElementById('newAdminPassword');
+  const msg = document.getElementById('adminAccountsMsg');
+  const button = document.getElementById('createAdminBtn');
 
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    msg.textContent = 'Informe o e-mail e a senha inicial.';
+    return;
+  }
+
+  if (password.length < 8) {
+    msg.textContent = 'A senha deve ter pelo menos 8 caracteres.';
+    return;
+  }
+
+  button.disabled = true;
+  msg.textContent = 'Criando administrador...';
+
+  try {
+    const result = await callAdminFunction({
+      action: 'create',
+      email,
+      password
+    });
+
+    emailInput.value = '';
+    passwordInput.value = '';
+
+    msg.textContent =
+      `Administrador ${result.email} criado com sucesso!`;
+
+    await loadAdminAccountsTable();
+
+  } catch (error) {
+    msg.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
 function resetPlayerForm() {
   editingPlayerId = null;
   document.getElementById('playerFirstName').value = '';
@@ -1421,10 +1464,10 @@ function setAdmin(on, globalAdmin = false) {
   document.getElementById('groupAdminPanel').hidden = !isGlobalAdmin;
   document.getElementById('adminAccountsPanel').hidden = !isGlobalAdmin;
   document.getElementById('groupsNavBtn').hidden = !isGlobalAdmin;
-  if (isGlobalAdmin) {
+ if (isGlobalAdmin) {
   loadGroupsAdminTable();
+  loadAdminAccountsTable();
 }
-
   document.getElementById('playerAdminPanel').hidden = !on;
   document.getElementById('seasonAdminPanel').hidden = !on;
   document.getElementById('tournamentAdminPanel').hidden = !on;
