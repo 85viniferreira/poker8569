@@ -1678,17 +1678,12 @@ async function loadTournaments() {
         <td>${Number(t.buy_in || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}</td>
         <td>${t.has_rebuy ? Number(t.rebuy_value || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'}) : 'Não permitido'}</td>
         <td>${status}</td>
-        <td>
-         ${adminLoggedIn ? `
-  <button class="btn" data-tournament-edit="${t.id}">
-    Editar
-  </button>
-
-  ${t.status === 'planned' ? `
-    <button class="btn primary" data-tournament-start="${t.id}">
-      ▶ Iniciar
-    </button>
-  ` : ''}
+        <td>${adminLoggedIn ? `
+        <button class="btn" data-tournament-edit="${t.id}">Editar</button>
+        <button class="btn" data-tournament-delete="${t.id}">Excluir</button>
+        ${t.status === 'planned' ? `
+        <button class="btn primary" data-tournament-start="${t.id}">▶ Iniciar</button>
+        ` : ''}
 
  ${t.status === 'live' ? `
   <button class="btn primary" data-tournament-finish="${t.id}">
@@ -1784,11 +1779,62 @@ async function resetTournament(tournamentId) {
 
   await loadTournaments();
 }
-  
+ async function deleteTournament(tournamentId) {
+  if (!adminLoggedIn) {
+    alert('Apenas administradores podem excluir torneios.');
+    return;
+  }
+
+  const tournament = tournamentsData.find(
+    t => t.id === tournamentId
+  );
+
+  if (!tournament) {
+    alert('Torneio não encontrado.');
+    return;
+  }
+
+  if (tournament.status !== 'planned') {
+    alert('Para excluir, primeiro reinicie o torneio e deixe-o como PLANEJADO.');
+    return;
+  }
+
+  const confirmed = confirm(
+    'Tem certeza que deseja excluir o Torneio ' +
+    tournament.number +
+    '?\n\nEssa ação não poderá ser desfeita.'
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient.rpc(
+    'delete_tournament',
+    {
+      p_tournament_id: tournamentId,
+      p_group_id: currentGroupId
+    }
+  );
+
+  if (error) {
+    alert('Não foi possível excluir o torneio:\n' + error.message);
+    return;
+  }
+
+  alert('Torneio excluído com sucesso!');
+
+  await loadTournaments();
+} 
 document.getElementById('tournamentsTableBody').onclick = e => {
   const button = e.target.closest('[data-tournament-edit]');
   const startButton = e.target.closest('[data-tournament-start]');
   const resetButton = e.target.closest('[data-tournament-reset]');
+  const deleteButton = e.target.closest('[data-tournament-delete]');
+
+  if (deleteButton) {
+  const tournamentId = deleteButton.dataset.tournamentDelete;
+  deleteTournament(tournamentId);
+  return;
+}
 
   if (resetButton) {
   const tournamentId = resetButton.dataset.tournamentReset;
