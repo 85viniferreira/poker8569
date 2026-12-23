@@ -1823,6 +1823,7 @@ async function resetTournament(tournamentId) {
   alert('Torneio excluído com sucesso!');
 
   await loadTournaments();
+  await loadRegistrationOptions(); 
 } 
 document.getElementById('tournamentsTableBody').onclick = e => {
   const button = e.target.closest('[data-tournament-edit]');
@@ -2131,6 +2132,7 @@ document.getElementById('saveTournamentBtn').onclick =
     document.getElementById('tournamentPunctualityBonus').disabled = true;
 
     await loadTournaments();
+    await loadRegistrationOptions();
   };
 
 // Relógio e blinds funcionais no protótipo. A sincronização entre dispositivos
