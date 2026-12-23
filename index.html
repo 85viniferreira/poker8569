@@ -1206,7 +1206,7 @@ function renderSeasons() {
 
   seasonsTableBody.innerHTML = seasonsData.map(s => {
     const status = {
-      planned: 'Planejado',
+      planned: 'Em planejamento',
       active: 'Em andamento',
       finished: 'Encerrado'
     }[s.status] || s.status;
@@ -1663,7 +1663,7 @@ async function loadTournaments() {
       : '—';
 
     const status = {
-      planned: 'Planejado',
+      planned: 'Em planejamento',
       live: 'Em andamento',
       finished: 'Encerrado',
       cancelled: 'Cancelado'
@@ -1775,7 +1775,7 @@ async function resetTournament(tournamentId) {
     return;
   }
 
-  alert('Torneio devolvido para PLANEJADO com sucesso!');
+  alert('Torneio devolvido para EM PLANEJAMENTO com sucesso!');
 
   await loadTournaments();
 }
@@ -1795,7 +1795,7 @@ async function resetTournament(tournamentId) {
   }
 
   if (tournament.status !== 'planned') {
-    alert('Para excluir, primeiro reinicie o torneio e deixe-o como PLANEJADO.');
+    alert('Para excluir, primeiro reinicie o torneio e deixe-o como EM PLANEJAMENTO.');
     return;
   }
 
@@ -1841,7 +1841,7 @@ document.getElementById('tournamentsTableBody').onclick = e => {
   const tournamentId = resetButton.dataset.tournamentReset;
 
   const confirmed = confirm(
-    'Deseja reiniciar este torneio e devolvê-lo para PLANEJADO?'
+    'Deseja reiniciar este torneio e devolvê-lo para EM PLANEJAMENTO?'
   );
 
   if (!confirmed) return;
