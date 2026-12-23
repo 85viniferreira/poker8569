@@ -110,27 +110,24 @@
   </div>
 
   <div class="formrow">
-    <input type="text" id="tournamentBuyIn"
-    inputmode="decimal" placeholder="Valor da entrada (R$)">
-
-    <input type="text" id="tournamentRebuy"
-      inputmode="decimal" placeholder="Valor do rebuy (R$)" disabled>
+    <input type="text" id="tournamentBuyIn" inputmode="decimal" placeholder="Valor da entrada (R$)">
+    <input type="text" id="tournamentRebuy" inputmode="decimal" placeholder="Valor do rebuy (R$)" disabled>
     <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin:8px 0">
-      <input type="checkbox" id="tournamentHasRebuy" style="width:auto;margin:0">
-      Rebuy
+       <input type="checkbox" id="tournamentHasRebuy" style="width:auto;margin:0">Rebuy
     </label>
+  </div>  
+  <div class="formrow">
+    <input type="number" id="tournamentInitialStack" min="1" step="1" placeholder="Stack inicial (fichas)">
   </div>
-
-  <button class="btn primary" id="saveTournamentBtn">
-    Cadastrar torneio
-  </button>
-
-  <p class="notice" id="tournamentFormMsg">
-    Selecione o campeonato e informe a data e o horário.
-  </p>
-
+  <div class="formrow">
+    <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin:8px 0">
+      <input type="checkbox" id="tournamentHasPunctualityBonus" style="width:auto;margin:0">Bônus de pontualidade
+    </label>
+    <input type="number" id="tournamentPunctualityBonus" min="1" step="1" placeholder="Bônus em fichas" disabled>
+  </div>
+  <button class="btn primary" id="saveTournamentBtn">Cadastrar torneio</button>
+  <p class="notice" id="tournamentFormMsg">Selecione o campeonato e informe a data e o horário.</p>
   <div class="divider"></div>
-
   <h3>Torneios cadastrados</h3>
   <div class="scroll">
     <table>
@@ -154,8 +151,7 @@
     </table>
   </div>
   <h3>Inscrição de jogadores</h3>
-
-<div class="formrow">
+  <div class="formrow">
   <select id="registrationTournament">
     <option value="">Selecione o torneio</option>
   </select>
@@ -1638,7 +1634,7 @@ async function loadTournaments() {
 
   const { data, error } = await supabaseClient
     .from('tournaments')
-    .select('id, season_id, number, title, scheduled_at, status, buy_in, rebuy_value, has_rebuy')
+    .select('id, season_id, number, title, scheduled_at, status, buy_in, rebuy_value, has_rebuy, initial_stack, has_punctuality_bonus, punctuality_bonus')
     .eq('group_id', currentGroupId)
     .order('scheduled_at', { ascending: true });
 
@@ -1861,6 +1857,18 @@ if (startButton) {
   document.getElementById('tournamentHasRebuy').checked =
     tournament.has_rebuy;
 
+  document.getElementById('tournamentInitialStack').value =
+  tournament.initial_stack ?? '';
+
+document.getElementById('tournamentHasPunctualityBonus').checked =
+  tournament.has_punctuality_bonus;
+
+document.getElementById('tournamentPunctualityBonus').value =
+  tournament.punctuality_bonus ?? '';
+
+document.getElementById('tournamentPunctualityBonus').disabled =
+  !tournament.has_punctuality_bonus;
+
   document.getElementById('tournamentRebuy').disabled =
     !tournament.has_rebuy;
 
@@ -1883,6 +1891,20 @@ tournamentHasRebuyInput.onchange = () => {
 
   if (!tournamentHasRebuyInput.checked) {
     tournamentRebuyInput.value = '';
+  }
+};
+const tournamentHasPunctualityBonusInput =
+  document.getElementById('tournamentHasPunctualityBonus');
+
+const tournamentPunctualityBonusInput =
+  document.getElementById('tournamentPunctualityBonus');
+
+tournamentHasPunctualityBonusInput.onchange = () => {
+  tournamentPunctualityBonusInput.disabled =
+    !tournamentHasPunctualityBonusInput.checked;
+
+  if (!tournamentHasPunctualityBonusInput.checked) {
+    tournamentPunctualityBonusInput.value = '';
   }
 };
 
@@ -1921,6 +1943,16 @@ document.getElementById('saveTournamentBtn').onclick =
     const rebuyValue = parseMoney(
       document.getElementById('tournamentRebuy').value
     );
+    const initialStack = Number(
+      document.getElementById('tournamentInitialStack').value
+    );
+    
+    const hasPunctualityBonus =
+      document.getElementById('tournamentHasPunctualityBonus').checked;
+    
+    const punctualityBonus = Number(
+      document.getElementById('tournamentPunctualityBonus').value
+    );
 
     const msg = document.getElementById('tournamentFormMsg');
 
@@ -1929,8 +1961,21 @@ document.getElementById('saveTournamentBtn').onclick =
 
     if (
       !Number.isFinite(buyInValue) ||
-      (hasRebuy && !Number.isFinite(rebuyValue))
+      (hasRebuy && !Number.isFinite(rebuyValue)) ||
+      !Number.isInteger(initialStack) ||
+      initialStack <= 0 ||
+      (
+        hasPunctualityBonus &&
+        (
+          !Number.isInteger(punctualityBonus) ||
+          punctualityBonus <= 0
+        )
+      )
     ) {
+      msg.textContent =
+        'Confira os valores. Informe um stack inicial válido e, se houver bônus, uma quantidade válida de fichas.';
+      return;
+    }
       msg.textContent =
         'Confira os valores informados. Use, por exemplo, 20 ou 20,00.';
       return;
@@ -1986,7 +2031,10 @@ document.getElementById('saveTournamentBtn').onclick =
       status: 'planned',
       buy_in: buyInValue,
       rebuy_value: hasRebuy ? rebuyValue : 0,
-      has_rebuy: hasRebuy
+      has_rebuy: hasRebuy,
+      initial_stack: initialStack,
+      has_punctuality_bonus: hasPunctualityBonus,
+      punctuality_bonus: hasPunctualityBonus ? punctualityBonus : null
     };
 
     msg.textContent = 'Salvando torneio...';
@@ -2001,7 +2049,10 @@ document.getElementById('saveTournamentBtn').onclick =
           scheduled_at: values.scheduled_at,
           buy_in: values.buy_in,
           rebuy_value: values.rebuy_value,
-          has_rebuy: values.has_rebuy
+          has_rebuy: values.has_rebuy,
+          initial_stack: values.initial_stack,
+          has_punctuality_bonus: values.has_punctuality_bonus,
+          punctuality_bonus: values.punctuality_bonus
         })
         .eq('id', editingTournamentId)
         .eq('group_id', currentGroupId);
@@ -2032,6 +2083,10 @@ document.getElementById('saveTournamentBtn').onclick =
     document.getElementById('tournamentRebuy').value = '';
     document.getElementById('tournamentHasRebuy').checked = false;
     document.getElementById('tournamentRebuy').disabled = true;
+    document.getElementById('tournamentInitialStack').value = '';
+    document.getElementById('tournamentHasPunctualityBonus').checked = false;
+    document.getElementById('tournamentPunctualityBonus').value = '';
+    document.getElementById('tournamentPunctualityBonus').disabled = true;
 
     await loadTournaments();
   };
