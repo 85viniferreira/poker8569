@@ -104,7 +104,7 @@
     <select id="tournamentSeason">
       <option value="">Selecione o campeonato</option>
     </select>
-    <input type="datetime-local" index.html>
+    <input type="datetime-local" id="tournamentDate">
   </div>
   <div class="formrow">
     <input type="text" id="tournamentTitle" placeholder="Nome do torneio">
