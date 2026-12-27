@@ -1530,14 +1530,14 @@ document.getElementById('registerPlayerBtn').addEventListener(
       return;
     }
 
-    const { error } = await supabaseClient
-      .from('tournament_players')
-      .insert({
-        tournament_id: tournamentId,
-        player_id: playerId,
-        group_id: currentGroupId
-      });
-
+    const { error } = await supabaseClient.rpc(
+      'register_tournament_player',
+      {
+        p_tournament_id: tournamentId,
+        p_player_id: playerId
+      }
+    );
+    
     if (error) {
       if (error.code === '23505') {
         msg.textContent = 'Este jogador já está inscrito neste torneio.';
@@ -1546,7 +1546,6 @@ document.getElementById('registerPlayerBtn').addEventListener(
       }
       return;
     }
-
     msg.textContent = 'Jogador inscrito com sucesso!';
 
     document.getElementById('registrationPlayer').value = '';
