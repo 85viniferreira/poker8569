@@ -100,15 +100,15 @@
   </div>
 
   <h3>Cadastrar torneio</h3>
-
   <div class="formrow">
     <select id="tournamentSeason">
       <option value="">Selecione o campeonato</option>
     </select>
-
     <input type="datetime-local" id="tournamentDate">
   </div>
-
+  <div class="formrow">
+    <input type="text" id="tournamentTitle" placeholder="Nome do torneio">
+  </div>
   <div class="formrow">
     <input type="text" id="tournamentBuyIn" inputmode="decimal" placeholder="Valor da entrada (R$)">
     <input type="text" id="tournamentRebuy" inputmode="decimal" placeholder="Valor do rebuy (R$)" disabled>
@@ -1884,6 +1884,8 @@ if (startButton) {
 
   document.getElementById('tournamentSeason').value =
     tournament.season_id;
+  document.getElementById('tournamentTitle').value =
+    tournament.title || '';
 
   if (tournament.scheduled_at) {
     const date = new Date(tournament.scheduled_at);
@@ -1974,8 +1976,50 @@ function parseMoney(value) {
     ? number
     : NaN;
 }
+  
+document.getElementById('tournamentSeason').addEventListener(
+  'change',
+  async () => {
+    if (editingTournamentId) return;
 
+    const seasonId =
+      document.getElementById('tournamentSeason').value;
+
+    const titleInput =
+      document.getElementById('tournamentTitle');
+
+    if (!seasonId) {
+      titleInput.value = '';
+      return;
+    }
+
+    const { data: existing, error } = await supabaseClient
+      .from('tournaments')
+      .select('number')
+      .eq('season_id', seasonId)
+      .eq('group_id', currentGroupId);
+
+    if (error) {
+      document.getElementById('tournamentFormMsg').textContent =
+        'Erro ao sugerir nome: ' + error.message;
+      return;
+    }
+
+    const usedNumbers = (existing || []).map(
+      t => Number(t.number)
+    );
+
+    let nextNumber = 1;
+
+    while (usedNumbers.includes(nextNumber)) {
+      nextNumber++;
+    }
+
+    titleInput.value = 'Torneio ' + nextNumber;
+  }
+);
 document.getElementById('saveTournamentBtn').onclick =
+  
   async () => {
     const seasonId =
       document.getElementById('tournamentSeason').value;
@@ -2062,14 +2106,21 @@ document.getElementById('saveTournamentBtn').onclick =
       return;
     }
 
-    const nextNumber = existing.length
-      ? Math.max(...existing.map(t => Number(t.number))) + 1
-      : 1;
+    const usedNumbers = existing
+      .map(t => Number(t.number));
+    
+    let nextNumber = 1;
+    
+    while (usedNumbers.includes(nextNumber)) {
+      nextNumber++;
+    }
 
     const values = {
       season_id: seasonId,
       number: nextNumber,
-      title: 'Torneio ' + nextNumber,
+      title:
+      document.getElementById('tournamentTitle').value.trim() ||
+      'Torneio ' + nextNumber,
       scheduled_at: new Date(dateValue).toISOString(),
       status: 'planned',
       buy_in: buyInValue,
@@ -2089,6 +2140,7 @@ document.getElementById('saveTournamentBtn').onclick =
         .from('tournaments')
         .update({
           season_id: values.season_id,
+          title: values.title,
           scheduled_at: values.scheduled_at,
           buy_in: values.buy_in,
           rebuy_value: values.rebuy_value,
@@ -2122,6 +2174,7 @@ document.getElementById('saveTournamentBtn').onclick =
       'Cadastrar torneio';
 
     document.getElementById('tournamentDate').value = '';
+    document.getElementById('tournamentTitle').value = '';
     document.getElementById('tournamentBuyIn').value = '';
     document.getElementById('tournamentRebuy').value = '';
     document.getElementById('tournamentHasRebuy').checked = false;
