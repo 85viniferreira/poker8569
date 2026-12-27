@@ -104,7 +104,7 @@
     <select id="tournamentSeason">
       <option value="">Selecione o campeonato</option>
     </select>
-    <input type="datetime-local" id="tournamentDate">
+    <input type="datetime-local" index.html>
   </div>
   <div class="formrow">
     <input type="text" id="tournamentTitle" placeholder="Nome do torneio">
@@ -1335,7 +1335,6 @@ seasonsTableBody.onclick = e => {
 };
 
 resetSeasonForm();
-
 
 // INSCRIÇÃO DE JOGADORES NOS TORNEIOS
 
@@ -2631,4 +2630,6 @@ async function startApp() {
 
 startApp();
 
-</script></body></html>
+</script>
+</body>
+</html>
