@@ -28,16 +28,15 @@
       </nav>
     </header>
     <main>
-      <section class="page active" id="page-championships">
-        <div class="eyebrow">Temporadas e histórico</div>
-        <h1>Campeonatos</h1>
-        <p class="sub">Classificação da temporada, resultados de cada torneio e desempenho histórico.</p>
+    <section class="page active" id="page-championships">
+      <div class="eyebrow">Temporadas e histórico</div>
+      <h1>Campeonatos</h1>
+      <p class="sub">Classificação da temporada, resultados de cada torneio e desempenho histórico.</p>
 
 <div class="toolbar"><select class="select" id="season"><option value="1">Campeonato 1</option><option value="2">Campeonato 2</option><option value="3">Campeonato 3</option></select><div class="switch"><button class="active" id="seasonBtn">Temporada</button><button id="allBtn">Todos os Campeonatos</button><button id="champBtn">Campeões</button></div></div>
 <div id="seasonView"><div class="card" style="margin-bottom:16px"><div class="cardhead"><div><h2 id="seasonTitle">Campeonato 1</h2><div class="muted">10 torneios · 5 etapas · descarte dos 2 piores somente a partir de 3 torneios</div></div><span class="tag">Temporada selecionada</span></div><div class="pills"><span class="pill">Campeão: Vinicius</span><span class="pill">Campeão de pódios: Rafael</span><span class="pill">Fundo acumulado: R$ 200,00</span></div></div>
 <div class="grid season-grid"><div class="card"><div class="cardhead"><h2>Ranking de pontos</h2><span class="tag">Até 2 descartes</span></div><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">4º</th><th class="num">5º</th><th class="num">6º+</th><th class="num">Pontos válidos</th></tr></thead><tbody id="seasonPoints"></tbody></table></div></div>
 <div class="card"><div class="cardhead"><h2>Ranking de pódios</h2><span class="tag">Temporada</span></div><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">Total</th></tr></thead><tbody id="seasonPodiums"></tbody></table></div></div>
-
 <div class="card section-gap"><div class="cardhead"><div><h2>Consultar torneio</h2><div class="muted">Selecione um dos 10 torneios deste campeonato.</div></div><span class="tag">10 torneios</span></div><div class="tournaments" id="tournaments"></div><div class="result" id="result"><div class="cardhead"><h2 id="resultTitle">Torneio 1</h2><span class="tag">Resultado demonstrativo</span></div><div class="stats"><div class="stat"><small>Entradas</small><b>R$ 120</b></div><div class="stat"><small>Rebuys</small><b>1</b></div><div class="stat"><small>Premiação</small><b>R$ 120</b></div></div><div class="scroll"><table><thead><tr><th>Colocação</th><th>Jogador</th><th>Pontos</th><th>Prêmio</th></tr></thead><tbody><tr><td class="rank">1º</td><td class="player">Vinicius</td><td>10</td><td>R$ 84,00</td></tr><tr><td>2º</td><td>Rafael</td><td>7</td><td>R$ 36,00</td></tr><tr><td>3º</td><td>Eduardo</td><td>5</td><td>—</td></tr><tr><td>4º</td><td>Marcos</td><td>3</td><td>—</td></tr><tr><td>5º</td><td>Lucas</td><td>2</td><td>—</td></tr><tr><td>6º</td><td>André</td><td>1</td><td>—</td></tr></tbody></table></div><p class="notice">Dados fictícios para demonstração. O resultado real também terá eliminações e informações financeiras.</p></div></div></div>
 <div class="historic" id="historicView"><div class="card"><div class="cardhead"><div><h2>Melhor de Todos os Tempos</h2><div class="muted">Todos os jogadores que já participaram. Soma apenas os pontos válidos de cada temporada, após os dois descartes.</div></div><span class="tag">Ranking histórico</span></div><div class="stats"><div class="stat"><small>Temporadas concluídas</small><b>3</b></div><div class="stat"><small>Torneios disputados</small><b>30</b></div><div class="stat"><small>Jogadores participantes</small><b>8</b></div></div><div class="grid season-grid"><div class="card"><h2>Ranking de pontos histórico</h2><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">4º</th><th class="num">5º</th><th class="num">6º+</th><th class="num">Pontos válidos</th></tr></thead><tbody id="allPoints"></tbody></table></div></div><div class="card"><h2>Ranking de pódios histórico</h2><div class="scroll"><table><thead><tr><th>Pos.</th><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">Total</th></tr></thead><tbody id="allPodiums"></tbody></table></div></div></div></div></div>
 <div class="historic" id="championsView"><div class="card"><div class="cardhead"><div><h2>Campeões de cada temporada</h2><div class="muted">Histórico dos vencedores dos dois rankings de cada campeonato.</div></div><span class="tag">Hall dos campeões</span></div><table><thead><tr><th>Temporada</th><th>Campeão — pontos</th><th>Campeão — pódios</th></tr></thead><tbody><tr><td>Campeonato 1</td><td>Vinicius</td><td>Rafael</td></tr><tr><td>Campeonato 2</td><td>Rafael</td><td>Eduardo</td></tr><tr><td>Campeonato 3</td><td>Eduardo</td><td>Vinicius</td></tr></tbody></table></div></div>
@@ -45,85 +44,60 @@
 
 <section class="page" id="page-live">
   <div class="eyebrow">Painel da partida</div>
-
   <div class="cardhead">
     <div>
       <h1>Ao Vivo</h1>
-      <p class="sub" id="liveTournamentName">
-        Nenhum torneio em andamento.
-      </p>
+      <p class="sub" id="liveTournamentName">Nenhum torneio em andamento.</p>
     </div>
     <button class="btn" id="tvBtn">⛶ Modo TV</button>
   </div>
-
   <div class="live-layout">
     <div class="card live-main">
-
-      <div class="level" id="liveLevel">
-        AGUARDANDO TORNEIO
-      </div>
-
+      <div class="level" id="liveLevel">AGUARDANDO TORNEIO</div>
       <div class="muted">BLINDS</div>
       <div class="blinds" id="liveBlinds">— / —</div>
-
       <div class="clock" id="clock">00:00</div>
       <div class="muted">TEMPO RESTANTE</div>
-
-      <div class="live-next" id="liveNext">
-        Aguardando início do torneio.
-      </div>
-
+      <div class="live-next" id="liveNext">Aguardando início do torneio.</div>
       <div class="admin-live-controls" id="adminLiveControls" hidden>
         <div class="control-title">CONTROLES DO ORGANIZADOR</div>
-
         <div class="control-buttons">
           <button class="btn primary" id="startClock">▶ Iniciar</button>
           <button class="btn" id="pauseClock">Ⅱ Pausar</button>
           <button class="btn" id="resetClock">↺ Reiniciar</button>
         </div>
-
         <div class="control-buttons">
           <button class="btn" id="prevLevel">− Voltar nível</button>
           <button class="btn" id="nextLevel">+ Avançar nível</button>
         </div>
-
-        <p class="notice">
-          Controles disponíveis para o administrador.
-        </p>
+        <p class="notice">Controles disponíveis para o administrador.</p>
       </div>
-
       <div class="live-data">
         <div class="stat">
           <small>Jogadores</small>
           <b id="livePlayers">—</b>
         </div>
-
         <div class="stat">
           <small>Fichas em jogo</small>
           <b id="liveChips">—</b>
         </div>
-
         <div class="stat">
           <small>Entradas</small>
           <b id="liveEntries">—</b>
         </div>
-
         <div class="stat">
           <small>Rebuys</small>
           <b id="liveRebuys">—</b>
         </div>
-
         <div class="stat">
           <small>Fundo campeonato</small>
           <b id="liveFund">—</b>
         </div>
-
         <div class="stat">
           <small>Total em disputa</small>
           <b id="livePrize">—</b>
         </div>
       </div>
-
       <div class="card section-gap" style="text-align:left">
         <h3>Premiação do torneio</h3>
         <div id="livePrizes">
@@ -131,7 +105,6 @@
         </div>
       </div>
     </div>
-
     <aside class="card">
       <div class="cardhead">
         <h2>Mãos do Poker</h2>
@@ -140,39 +113,90 @@
       <div class="hands" id="hands"></div>
     </aside>
   </div>
-
-  <p class="notice" id="liveStatusMessage">
-    O painel está aguardando o início de um torneio.
-  </p>
+  <p class="notice" id="liveStatusMessage">O painel está aguardando o início de um torneio.</p>
 </section>
-
-    <section class="page" id="page-players">
-  <div class="eyebrow">Cadastro e desempenho</div>
+<section class="page" id="page-players">
+  <div class="eyebrow">Histórico e desempenho</div>
   <h1>Jogadores</h1>
-  <p class="sub">Cadastro, consulta e histórico dos participantes do Poker 8569.</p>
-
-
-  <div class="card section-gap">
-    <h2>Perfil do jogador</h2>
-    <div class="toolbar">
-      <select class="select" id="playerSelect">
-        <option value="">Selecione um jogador</option>
-      </select>
+  <p class="sub">Consulte o histórico dos participantes e os confrontos entre jogadores.</p>
+  <div class="toolbar">
+    <button class="btn primary player-subtab active" data-player-tab="history">
+      Histórico dos participantes
+    </button>
+    <button class="btn player-subtab" data-player-tab="duels">
+      Confrontos 1x1
+    </button>
+  </div>
+  <div class="player-subpanel" id="player-history">
+    <div class="card section-gap">
+      <h2>Histórico dos participantes</h2>
+      <div class="toolbar">
+        <select class="select" id="playerSelect">
+          <option value="">Selecione um jogador</option>
+        </select>
+      </div>
+      <h3 id="playerName">Nenhum jogador selecionado</h3>
+      <div id="playerProfile" class="muted">Selecione um participante para consultar seu perfil e histórico.</div>
     </div>
-
-    <h3 id="playerName">Nenhum jogador selecionado</h3>
-    <div id="playerProfile" class="muted">
-      Selecione um participante para consultar seu perfil e histórico.
+  </div>
+  <div class="player-subpanel" id="player-duels" hidden>
+    <div class="eyebrow">Histórico de eliminações</div>
+    <h2>Confrontos 1x1</h2>
+    <p class="sub">Compare dois jogadores e veja quem eliminou quem e em qual colocação o eliminado terminou.</p>
+    <div class="toolbar">
+      <select class="select">
+        <option>Vinicius</option>
+        <option>Rafael</option>
+        <option>Eduardo</option>
+      </select>
+      <span class="muted">contra</span>
+      <select class="select">
+        <option>Rafael</option>
+        <option>Vinicius</option>
+        <option>Marcos</option>
+      </select>
+      <button class="btn primary">Consultar confronto</button>
+    </div>
+    <div class="card">
+      <h2>Histórico do confronto</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Campeonato</th>
+            <th>Torneio</th>
+            <th>Eliminou</th>
+            <th>Foi eliminado</th>
+            <th>Colocação final</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Campeonato 1</td>
+            <td>Torneio 2</td>
+            <td>Vinicius</td>
+            <td>Rafael</td>
+            <td>3º</td>
+          </tr>
+          <tr>
+            <td>Campeonato 2</td>
+            <td>Torneio 4</td>
+            <td>Rafael</td>
+            <td>Vinicius</td>
+            <td>2º</td>
+          </tr>
+          <tr>
+            <td>Campeonato 3</td>
+            <td>Torneio 1</td>
+            <td>Vinicius</td>
+            <td>Rafael</td>
+            <td>5º</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="notice">Também será possível filtrar por temporada ou consultar o histórico total.</p>
     </div>
   </div>
 </section>
-    
-<section class="page" id="page-duels">
-  <div class="eyebrow">Histórico de eliminações</div>
-  <h1>Confrontos 1x1</h1>
-  <p class="sub">Compare dois jogadores e veja quem eliminou quem e em qual colocação o eliminado terminou.</p>
-  <div class="toolbar">
-    <select class="select"><option>Vinicius</option><option>Rafael</option><option>Eduardo</option></select><span class="muted">contra</span><select class="select"><option>Rafael</option><option>Vinicius</option><option>Marcos</option></select><button class="btn primary">Consultar confronto</button></div><div class="card"><h2>Histórico do confronto</h2><table><thead><tr><th>Campeonato</th><th>Torneio</th><th>Eliminou</th><th>Foi eliminado</th><th>Colocação final</th></tr></thead><tbody><tr><td>Campeonato 1</td><td>Torneio 2</td><td>Vinicius</td><td>Rafael</td><td>3º</td></tr><tr><td>Campeonato 2</td><td>Torneio 4</td><td>Rafael</td><td>Vinicius</td><td>2º</td></tr><tr><td>Campeonato 3</td><td>Torneio 1</td><td>Vinicius</td><td>Rafael</td><td>5º</td></tr></tbody></table><p class="notice">Também será possível filtrar por temporada ou consultar o histórico total.</p></div></section>
 
 <section class="page" id="page-rules"><div class="eyebrow">Regulamento</div><h1>Regras</h1><p class="sub">Regras gerais dos campeonatos e torneios.</p><div class="rule-list"><div class="rule"><b>Formato</b>10 torneios por campeonato, distribuídos em 5 etapas, com dois torneios por noite.</div><div class="rule"><b>Buy-in e fichas</b>Entrada de R$ 20 por jogador e stack inicial de 10.000 fichas.</div><div class="rule"><b>Pontualidade</b>Bônus de 1.000 fichas para quem estiver presente no horário definido para início.</div><div class="rule"><b>Entrada tardia</b>Permitida até o fim do nível 4.</div><div class="rule"><b>Rebuy</b>Permitido no Torneio 1 até o fim do nível 4. Torneio 2 sem rebuy.</div><div class="rule"><b>Premiação</b>70% para o primeiro e 30% para o segundo. R$ 20 fixos por torneio vão para o fundo do campeonato.</div><div class="rule"><b>Pontuação</b>1º: 10 pontos; 2º: 7; 3º: 5; 4º: 3; 5º: 2; 6º em diante: 1; ausência: 0.</div><div class="rule"><b>Ranking da temporada</b>Descartam-se os dois piores resultados dos 10 torneios. Desempates seguem o regulamento completo.</div><div class="rule"><b>Heads-up</b>Com 70% ou mais das fichas, vitória imediata. Abaixo disso, acordo ou disputa de mais 10 blinds; persistindo, vence quem tiver mais fichas.</div><div class="rule"><b>Fundo final</b>50% para campeão do ranking de pontos e 50% para campeão do ranking de pódios.</div></div></section>
 
@@ -2605,7 +2629,29 @@ document.querySelectorAll('.admin-tab').forEach(button => {
     }
   });
 });
-  
+
+document.querySelectorAll('.player-subtab').forEach(button => {
+  button.addEventListener('click', () => {
+    const tab = button.dataset.playerTab;
+
+    document.querySelectorAll('.player-subtab').forEach(item => {
+      item.classList.remove('active', 'primary');
+    });
+
+    document.querySelectorAll('.player-subpanel').forEach(panel => {
+      panel.hidden = true;
+    });
+
+    button.classList.add('active', 'primary');
+
+    const selectedPanel = document.getElementById('player-' + tab);
+
+    if (selectedPanel) {
+      selectedPanel.hidden = false;
+    }
+  });
+});
+
 function setAdmin(on, globalAdmin = false) {
   adminLoggedIn = on;
   isGlobalAdmin = on && globalAdmin;
@@ -2686,7 +2732,6 @@ if (administratorsTab) {
     loadTournamentAdminData();
   }
 }
-
 
 async function verifyAdminSession() {
   const { data: { session }, error } =
