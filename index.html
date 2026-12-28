@@ -1318,6 +1318,9 @@ function renderSeasons() {
             <button class="btn" data-season-edit="${s.id}">
               Editar
             </button>
+            <button class="btn danger" data-season-delete="${s.id}">
+              Excluir
+            </button>
           ` : '—'}
         </td>
       </tr>
@@ -1394,10 +1397,77 @@ document.getElementById('saveSeasonBtn').onclick = async () => {
 document.getElementById('cancelSeasonEditBtn').onclick =
   resetSeasonForm;
 
-seasonsTableBody.onclick = e => {
-  const button = e.target.closest('[data-season-edit]');
-  if (!button || !adminLoggedIn) return;
+  async function deleteSeason(seasonId) {
+  if (!adminLoggedIn) {
+    alert('Apenas administradores podem excluir campeonatos.');
+    return;
+  }
 
+  const season = seasonsData.find(
+    s => s.id === seasonId
+  );
+
+  if (!season) {
+    alert('Campeonato não encontrado.');
+    return;
+  }
+
+  const confirmed = confirm(
+    'Tem certeza que deseja excluir o campeonato "' +
+    season.name +
+    '"?\n\nEssa ação não poderá ser desfeita.'
+  );
+
+  if (!confirmed) return;
+
+  const { count, error: checkError } = await supabaseClient
+    .from('tournaments')
+    .select('id', { count: 'exact', head: true })
+    .eq('season_id', seasonId)
+    .eq('group_id', currentGroupId);
+
+  if (checkError) {
+    alert('Não foi possível verificar os torneios vinculados: ' + checkError.message);
+    return;
+  }
+
+  if (count > 0) {
+    alert(
+      'Este campeonato possui ' + count +
+      ' torneio(s) vinculado(s) e não pode ser excluído.'
+    );
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('seasons')
+    .delete()
+    .eq('id', seasonId)
+    .eq('group_id', currentGroupId);
+
+  if (error) {
+    alert('Erro ao excluir campeonato: ' + error.message);
+    return;
+  }
+
+  alert('Campeonato excluído com sucesso!');
+
+  await loadSeasons();
+}
+  
+seasonsTableBody.onclick = e => {
+  if (!adminLoggedIn) return;
+
+  const deleteButton = e.target.closest('[data-season-delete]');
+
+  if (deleteButton) {
+    deleteSeason(deleteButton.dataset.seasonDelete);
+    return;
+  }
+
+  const button = e.target.closest('[data-season-edit]');
+  if (!button) return;
+  
   const season = seasonsData.find(
     s => s.id === button.dataset.seasonEdit
   );
@@ -1414,7 +1484,7 @@ seasonsTableBody.onclick = e => {
     season.planned_tournaments;
 
   document.getElementById('seasonFormTitle').textContent =
-    'Editar campeonato';
+    'Editar Campeonato';
 
   document.getElementById('saveSeasonBtn').textContent =
     'Salvar Alterações';
@@ -1679,8 +1749,7 @@ document.getElementById('tournamentPlayersTableBody').addEventListener(
   }
 );
 
-
- // GERENCIAMENTO DE TORNEIOS
+// GERENCIAMENTO DE TORNEIOS
 
 let tournamentSeasonsData = [];
 let tournamentsData = [];
