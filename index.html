@@ -230,11 +230,11 @@
     <div class="admin-content">     
       <div class="admin-panel active" id="admin-groups">
         <div class="card section-gap" id="groupAdminPanel" hidden>
-          <h2>Gerenciar grupos</h2>
+          <h2>Gerenciar Grupos</h2>
           <div class="formrow">
             <input type="text" id="groupName" placeholder="Nome do novo grupo" maxlength="60">
-            <button class="btn primary" id="saveGroupBtn">Cadastrar grupo</button>
-            <button class="btn" id="cancelGroupEditBtn" hidden>Cancelar edição</button>
+            <button class="btn primary" id="saveGroupBtn">Cadastrar Grupo</button>
+            <button class="btn" id="cancelGroupEditBtn" hidden>Cancelar Edição</button>
           </div>
           <p class="notice" id="groupFormMsg">Cadastre e gerencie os grupos do Poker 8569.</p>
           <div class="scroll">
@@ -304,15 +304,15 @@
             </div>
             <span class="tag">Administração</span>
           </div>
-          <h3 id="seasonFormTitle">Cadastrar campeonato</h3>
+          <h3 id="seasonFormTitle">Cadastrar Campeonato</h3>
           <div class="formrow">
             <input type="text" id="seasonName" placeholder="Nome do campeonato (ex.: Campeonato 1)">
             <input type="date" id="seasonStartDate">
           </div>
           <div class="formrow">
             <input type="number" id="seasonPlannedTournaments" min="1" max="100" value="10" placeholder="Torneios previstos">
-            <button class="btn primary" id="saveSeasonBtn">Cadastrar campeonato</button>
-            <button class="btn" id="cancelSeasonEditBtn" hidden>Cancelar</button>
+            <button class="btn primary" id="saveSeasonBtn">Cadastrar Campeonato</button>
+            <button class="btn" id="cancelSeasonEditBtn" hidden>Cancelar Edição</button>
           </div>
           <p class="notice" id="seasonFormMsg">Informe o nome, a data de início e a quantidade prevista de torneios.</p>
           <div class="divider"></div>       
@@ -1230,7 +1230,7 @@ playersTableBody.onclick = async e => {
     document.getElementById('playerFirstName').value = player.name || '';
     document.getElementById('playerSurname').value = player.surname || '';
     document.getElementById('playerNickname').value = player.nickname || '';
-    document.getElementById('savePlayerBtn').textContent = 'Salvar alterações';
+    document.getElementById('savePlayerBtn').textContent = 'Salvar Alterações';
     document.getElementById('cancelEditBtn').hidden = false;
     playerFormMsg.textContent = 'Editando ' + player.nickname;
     document.getElementById('playerFirstName').focus();
@@ -1417,7 +1417,7 @@ seasonsTableBody.onclick = e => {
     'Editar campeonato';
 
   document.getElementById('saveSeasonBtn').textContent =
-    'Salvar alterações';
+    'Salvar Alterações';
 
   document.getElementById('cancelSeasonEditBtn').hidden = false;
 
@@ -2023,7 +2023,7 @@ document.getElementById('tournamentPunctualityBonus').disabled =
     !tournament.has_rebuy;
 
   document.getElementById('saveTournamentBtn').textContent =
-    'Salvar alterações';
+    'Salvar Alterações';
 
   document.getElementById('tournamentFormMsg').textContent =
     'Editando Torneio ' + tournament.number;
@@ -2435,7 +2435,7 @@ tbody.onclick = async (event) => {
     document.getElementById('groupName').value = group.name;
 
     document.getElementById('saveGroupBtn').textContent =
-      'Salvar alterações';
+      'Salvar Alterações';
 
     document.getElementById('cancelGroupEditBtn').hidden = false;
 
