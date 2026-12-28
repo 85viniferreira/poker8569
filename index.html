@@ -1922,6 +1922,7 @@ ${t.status === 'finished' || t.status === 'live' ? `
   alert('Torneio iniciado com sucesso!');
 
   await loadTournaments();
+  await loadSeasons();
 }
   
 async function resetTournament(tournamentId) {
@@ -1936,7 +1937,7 @@ async function resetTournament(tournamentId) {
     .eq('id', tournamentId)
     .eq('group_id', currentGroupId)
     .in('status', ['live', 'finished'])
-    .select('id');
+    .select('id, season_id');
 
   if (error) {
     alert('Erro ao reiniciar o torneio.');
@@ -1949,11 +1950,43 @@ async function resetTournament(tournamentId) {
     return;
   }
 
+  const seasonId = data[0].season_id;
+
+  const { data: otherTournaments, error: checkError } =
+    await supabaseClient
+      .from('tournaments')
+      .select('id')
+      .eq('season_id', seasonId)
+      .eq('group_id', currentGroupId)
+      .in('status', ['live', 'finished']);
+
+  if (checkError) {
+    alert('Torneio reiniciado, mas não foi possível verificar os outros torneios.');
+    console.error(checkError);
+    return;
+  }
+
+  if (!otherTournaments || otherTournaments.length === 0) {
+    const { error: seasonError } = await supabaseClient
+      .from('seasons')
+      .update({ status: 'planned' })
+      .eq('id', seasonId)
+      .eq('group_id', currentGroupId);
+
+    if (seasonError) {
+      alert('Torneio reiniciado, mas não foi possível atualizar o campeonato.');
+      console.error(seasonError);
+      return;
+    }
+  }
+
   alert('Torneio devolvido para EM PLANEJAMENTO com sucesso!');
 
   await loadTournaments();
+  await loadSeasons();
 }
- async function deleteTournament(tournamentId) {
+  
+async function deleteTournament(tournamentId) {
   if (!adminLoggedIn) {
     alert('Apenas administradores podem excluir torneios.');
     return;
