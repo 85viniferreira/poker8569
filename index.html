@@ -2066,7 +2066,14 @@ if (startButton) {
 
   if (!tournament) return;
 
-  editingTournamentId = tournament.id;
+if (tournament.status === 'live') {
+  alert(
+    'Este torneio está em andamento e não pode ser editado. Reinicie o torneio para devolvê-lo ao status EM PLANEJAMENTO.'
+  );
+  return;
+}
+
+editingTournamentId = tournament.id;
 
   document.getElementById('tournamentSeason').value =
     tournament.season_id;
@@ -2207,6 +2214,27 @@ document.getElementById('tournamentSeason').addEventListener(
 document.getElementById('saveTournamentBtn').onclick =
   
   async () => {
+        if (editingTournamentId) {
+      const { data: currentTournament, error: checkError } =
+        await supabaseClient
+          .from('tournaments')
+          .select('status')
+          .eq('id', editingTournamentId)
+          .eq('group_id', currentGroupId)
+          .maybeSingle();
+
+      if (checkError || !currentTournament) {
+        alert('Não foi possível localizar este torneio.');
+        return;
+      }
+
+      if (currentTournament.status === 'live') {
+        alert(
+          'Este torneio está em andamento e não pode ser editado. Reinicie-o antes de fazer alterações.'
+        );
+        return;
+      }
+    }
     const seasonId =
       document.getElementById('tournamentSeason').value;
 
@@ -2336,7 +2364,10 @@ document.getElementById('saveTournamentBtn').onclick =
           punctuality_bonus: values.punctuality_bonus
         })
         .eq('id', editingTournamentId)
-        .eq('group_id', currentGroupId);
+        .eq('group_id', currentGroupId)
+        .neq('status', 'live')
+        .select('id')
+        .maybeSingle();
     } else {
       saveResult = await supabaseClient
         .from('tournaments')
@@ -2344,9 +2375,16 @@ document.getElementById('saveTournamentBtn').onclick =
     }
 
     const error = saveResult.error;
-
+    
     if (error) {
       msg.textContent = 'Erro ao cadastrar: ' + error.message;
+      return;
+    }
+    
+    if (editingTournamentId && !saveResult.data) {
+      alert(
+        'O torneio não foi alterado. Ele pode ter sido iniciado ou não estar mais disponível.'
+      );
       return;
     }
 
